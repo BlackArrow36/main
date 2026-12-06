@@ -1,39 +1,104 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dobieranie</title>
-    <link rel="stylesheet" href="styles.css">
-</head>
-<body onload="make_frequent()" class="main">
-    <script src="script.js">
+    <title>Team Randomizer</title>
+    <script>
+        // Apply the saved colour theme before the page is drawn, so it never flashes in the wrong colours.
+        // Must match THEMES / DEFAULT_THEME in script.js.
+        (function () {
+            var theme = 'dark';
+            try { theme = localStorage.getItem('teamRandomizer.theme') || 'dark'; } catch (e) {}
+            if (theme === 'system') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
     </script>
-    <div class="menu" id="menu" onbodyload="frequent()">
-            <div class="item" style="background-color: rgb(25,25,25);">
-                <div class="element circular" style="margin: 0 auto;">Ile druzyn <input type="number" value="2" maxlength="3" oninput="update_count(this.value)" style="width :40px;"></div>
-                <div class="elements" id="elements">
+    <link rel="stylesheet" href="styles.css">
+    <script src="i18n.js" defer></script>
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <header class="topbar">
+        <h1 class="app-title" data-i18n="appTitle">Team Randomizer</h1>
+        <div class="settings">
+            <label class="setting">
+                <span data-i18n="language">Language</span>
+                <select id="languageSelect"></select>
+            </label>
+            <label class="setting">
+                <span data-i18n="theme">Theme</span>
+                <select id="themeSelect"></select>
+            </label>
+        </div>
+    </header>
 
+    <main class="layout">
+        <section class="menu">
+            <div class="card">
+                <label class="element circular team-count">
+                    <span data-i18n="teamCount">Number of teams</span>
+                    <input type="number" id="teamCount" min="2" max="100" step="1" value="2" inputmode="numeric">
+                </label>
+
+                <div class="list-header">
+                    <span id="playerCount"></span>
+                    <button type="button" id="clearPlayers" class="small" data-i18n="clearList" data-i18n-title="clearListTitle">Clear</button>
+                </div>
+                <div class="elements" id="elements"></div>
+                <p class="hint" id="emptyHint" data-i18n="emptyListHint"></p>
+
+                <form class="element add-row" id="addForm" autocomplete="off">
+                    <input type="text" id="playerInput" data-i18n-placeholder="addPlaceholder" data-i18n-aria-label="playerName">
+                    <button type="submit" class="icon-button success" data-i18n-title="add" data-i18n-aria-label="add">+</button>
+                </form>
+                <div class="element">
+                    <button type="button" id="importButton" class="circular wide" data-i18n="importList">Import list…</button>
                 </div>
                 <div class="element">
-                    <input type="text" onchange="add(this)" id="dodaj">
-                </div>
-                <div class="element">
-                    <button onclick="roll()" class="circular" style="width: 100%;">Losuj</button>
+                    <button type="button" id="rollButton" class="circular wide primary" data-i18n="roll">Roll teams</button>
                 </div>
             </div>
-    </div>
-    <div class="teams" id="teams" style="margin-right: 40px;">
+        </section>
 
-    </div>
-    <div class="side-panel" id="sidePanel">
-        <div class="circular" style="padding: 5px; margin: 5px;text-align: center;">Frequently Used</div>
+        <section class="teams" id="teams" aria-live="polite"></section>
+    </main>
+
+    <!-- The toggle button must directly follow the panel: styles.css positions it with ".side-panel.open + .toggle-button". -->
+    <aside class="side-panel" id="sidePanel" aria-labelledby="panelTitle">
+        <h2 class="circular panel-title" id="panelTitle" data-i18n="panelTitle">Frequently used</h2>
+        <p class="hint" data-i18n="panelHint"></p>
         <div id="frequent"></div>
-    </div>
-    <button class="toggle-button" id="toggleButton" onclick="togglePanel()">&#9664;</button>
-    
-    <div class="circular" style="position: absolute;bottom: 0;right: 0;">Team Randomizer - Made with love and care by Marcin R*****</div>
-    <a href="./kim_jest.html">Przycisk 1</a>
+    </aside>
+    <button type="button" class="toggle-button" id="toggleButton" aria-controls="sidePanel" aria-expanded="false"
+            data-i18n-title="togglePanel" data-i18n-aria-label="togglePanel">&#9664;</button>
+
+    <footer class="footer circular">
+        <span data-i18n="appTitle">Team Randomizer</span> - <span data-i18n="footerCredit">Made with love and care by</span> Marcin R*****
+    </footer>
+
+    <dialog id="importDialog" class="dialog" aria-labelledby="importTitle">
+        <h2 id="importTitle" data-i18n="importTitle">Import players</h2>
+        <p class="hint" data-i18n="importHelp"></p>
+        <textarea id="importText" rows="10" spellcheck="false"
+                  data-i18n-placeholder="importPlaceholder" data-i18n-aria-label="importTitle"></textarea>
+        <p class="import-status" id="importStatus" role="status" aria-live="polite"></p>
+        <label class="field">
+            <span data-i18n="importFile"></span>
+            <input type="file" id="importFile" accept=".txt,.csv,.tsv,text/plain,text/csv">
+        </label>
+        <label class="checkbox-field">
+            <input type="checkbox" id="importReplace">
+            <span data-i18n="importReplace">Replace the current list</span>
+        </label>
+        <div class="dialog-actions">
+            <button type="button" id="importCancel" data-i18n="cancel">Cancel</button>
+            <button type="button" id="importConfirm" class="primary" data-i18n="import">Import</button>
+        </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

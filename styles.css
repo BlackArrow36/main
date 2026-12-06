@@ -1,224 +1,701 @@
-body{
-  background-color: black;
-  color:white;
+/* =============================================================================
+   Team Randomizer – styles
+   -----------------------------------------------------------------------------
+   Every colour is a CSS custom property. The active theme is selected by the
+   data-theme attribute on <html> (set by script.js, and early by an inline
+   script in index.html to avoid a flash of the wrong theme).
+   To add a theme: copy one [data-theme] block, rename it, and register the
+   name in THEMES in script.js plus a "theme…" label in i18n.js (see README.md).
+   ========================================================================== */
+
+/* ---------- Layout constants (shared by all themes) ---------- */
+:root {
+  --panel-width: min(300px, 85vw);
+  --radius: 10px;
+}
+
+/* ---------- Themes ---------- */
+
+/* Dark – the original look and the default */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --text: #ffffff;
+  --text-muted: #a6a6a6;
+  --surface: rgb(25, 25, 25);        /* cards, side panel, dialog */
+  --surface-raised: rgb(40, 40, 40); /* headings, chips, hovered rows */
+  --surface-sunken: rgb(15, 15, 15); /* team cards */
+  --border: rgba(255, 255, 255, 0.12);
+  --control-bg: #000000;
+  --control-text: #ffffff;
+  --control-border: #ffffff;
+  --accent: #4da3ff;                 /* focus rings, drop targets, hover borders */
+  --danger: #ff5252;
+  --success: #4caf50;
+  --toggle-bg: #808080;
+  --toggle-text: #ffffff;
+  --scrollbar-thumb: #888888;
+  --scrollbar-track: #1e1e1e;
+  --shadow: rgba(0, 0, 0, 0.5);
+  --backdrop: rgba(0, 0, 0, 0.7);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f2f2;
+  --text: #111111;
+  --text-muted: #555555;
+  --surface: #ffffff;
+  --surface-raised: #e6e6e6;
+  --surface-sunken: #fafafa;
+  --border: rgba(0, 0, 0, 0.15);
+  --control-bg: #ffffff;
+  --control-text: #111111;
+  --control-border: #555555;
+  --accent: #1565c0;
+  --danger: #c62828;
+  --success: #2e7d32;
+  --toggle-bg: #555555;
+  --toggle-text: #ffffff;
+  --scrollbar-thumb: #b0b0b0;
+  --scrollbar-track: #ececec;
+  --shadow: rgba(0, 0, 0, 0.18);
+  --backdrop: rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="ocean"] {
+  color-scheme: dark;
+  --bg: #07131f;
+  --text: #e3f0ff;
+  --text-muted: #94abc4;
+  --surface: #0e2133;
+  --surface-raised: #163450;
+  --surface-sunken: #0a1a29;
+  --border: rgba(120, 180, 255, 0.2);
+  --control-bg: #07131f;
+  --control-text: #e3f0ff;
+  --control-border: #5b8fc9;
+  --accent: #4fc3f7;
+  --danger: #ff6b6b;
+  --success: #4dd0a1;
+  --toggle-bg: #2a5f8f;
+  --toggle-text: #ffffff;
+  --scrollbar-thumb: #3d6a96;
+  --scrollbar-track: #0a1a29;
+  --shadow: rgba(0, 0, 0, 0.55);
+  --backdrop: rgba(2, 8, 14, 0.75);
+}
+
+:root[data-theme="forest"] {
+  color-scheme: dark;
+  --bg: #0c140e;
+  --text: #e6f2e7;
+  --text-muted: #9fbca3;
+  --surface: #142219;
+  --surface-raised: #1f3627;
+  --surface-sunken: #101b13;
+  --border: rgba(150, 210, 160, 0.18);
+  --control-bg: #0c140e;
+  --control-text: #e6f2e7;
+  --control-border: #6fa77b;
+  --accent: #9ccc65;
+  --danger: #ff7a66;
+  --success: #81c784;
+  --toggle-bg: #2f5d3b;
+  --toggle-text: #ffffff;
+  --scrollbar-thumb: #4b7a56;
+  --scrollbar-track: #101b13;
+  --shadow: rgba(0, 0, 0, 0.55);
+  --backdrop: rgba(3, 8, 4, 0.75);
+}
+
+:root[data-theme="sepia"] {
+  color-scheme: light;
+  --bg: #f4ecdf;
+  --text: #3a2e22;
+  --text-muted: #6e5d4a;
+  --surface: #fbf6ee;
+  --surface-raised: #ecdfca;
+  --surface-sunken: #fffbf5;
+  --border: rgba(90, 60, 25, 0.2);
+  --control-bg: #fffbf5;
+  --control-text: #3a2e22;
+  --control-border: #8a6d4b;
+  --accent: #a0522d;
+  --danger: #b3261e;
+  --success: #2e7d32;
+  --toggle-bg: #8a6d4b;
+  --toggle-text: #ffffff;
+  --scrollbar-thumb: #c2a98a;
+  --scrollbar-track: #efe5d6;
+  --shadow: rgba(60, 40, 10, 0.2);
+  --backdrop: rgba(40, 25, 10, 0.45);
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--text);
   font-family: 'Courier New', Courier, monospace;
   font-variant-numeric: tabular-nums;
 }
-button{
-  background-color: black;
-  color: white;
-  border: 1px solid white;
-}
-input{
-  background-color: black;
-  border: 1px solid white;
-  color:white;
-}
-.main{
-  display: flex;
-}
-.menu {
-  width: fit-content;
-  height: fit-content;
-  flex:25%;
-}
-.items {
-  display: flex;
-  flex-direction: row;
-  height: fit-content;
-  width: fit-content;
-}
-.file{
-  width: 240px;
-  display: flex;
-}
-.item {
-  width: 200px;
-  flex: 1;
-  border: 1px solid gray;
-  padding: 2px;
-  margin:3px;
-  text-align: center;
 
-  border-color: rgba(255, 255, 255, 0.12);
-  border-bottom-width: 2px;
-  border-left-width: 2px;
-  border-right-width: 2px;
-  border-style: solid;
-  border-top-width: 4px;
-  background: rgb(20,20,20);
-  border-radius: 10px;
-  box-shadow: rgba(255, 255, 255, 0.016) 1px ;
-  padding: 2px;
-  opacity: 1;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--control-text);
+  background-color: var(--control-bg);
+  border: 1px solid var(--control-border);
 }
-.element {
-  padding: 5px;
-  width: calc(100% - 12px);
-  /* border: 1px solid gray; */
-  margin-top: 1px;
-  text-align: center;
 
-  
+input[type="checkbox"],
+input[type="file"] {
+  border: none;
+  background: transparent;
+  padding: 0;
 }
-.circular{
-  border-color: rgba(255, 255, 255, 0.12);
-  border-bottom-width: 2px;
-  border-left-width: 2px;
-  border-right-width: 2px;
-  border-style: solid;
+
+input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+button:not(:disabled):hover {
+  border-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* The rounded "card" look used throughout: thick top border, soft edges. */
+.card,
+.circular,
+.team {
+  border: 2px solid var(--border);
   border-top-width: 4px;
-  background: rgb(40,40,40);
-  border-radius: 10px;
-  box-shadow: rgba(255, 255, 255, 0.016) 1px ;
+  border-radius: var(--radius);
+}
+
+.circular {
+  background-color: var(--surface-raised);
   padding: 2px;
-  opacity: 1;
 }
-.options {
-  display: flex;
-  width: 100%;
-  height: fit-content;
-  min-height: 28px;
-  flex-direction: row;
+
+.hint {
+  margin: 6px 8px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: left;
 }
-.teams {
-  flex:75%;
+
+.danger {
+  color: var(--danger);
 }
-.team{
-  flex:1;
-  border-color: rgba(255, 255, 255, 0.12);
-  border-bottom-width: 2px;
-  border-left-width: 2px;
-  border-right-width: 2px;
-  border-style: solid;
-  border-top-width: 4px;
-  background: rgb(15,15,15);
-  border-radius: 10px;
-  box-shadow: rgba(255, 255, 255, 0.016) 1px ;
-  padding: 2px;
-  opacity: 1;
+
+.success {
+  color: var(--success);
 }
-.team_folder{
+
+.primary {
+  font-weight: bold;
+}
+
+/* Small square buttons: ×, «, + */
+.icon-button {
+  flex: none;
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  line-height: 1;
+}
+
+/* ---------- Header ---------- */
+
+.topbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px; 
-  flex-direction: row;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 10px 72px 10px 12px; /* right padding keeps clear of the panel toggle button */
 }
-/* Custom scrollbar for Firefox */
-.scrollable-container {
-  scrollbar-width: thin;  /* Thin scrollbar */
-  scrollbar-color: #888 #f1f1f1;  /* Thumb and track colors */
+
+.app-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: bold;
 }
-.frequent {
-  text-align: left;
-  width: 240px;
-  height: fit-content;
-  margin: 5px;
-  border: 1px dotted;
-  padding: 2px;
-  float: left;
-  word-wrap: break-word;
-  display: flex; 
-  justify-content: flex-end;
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.setting select {
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+/* ---------- Main layout ---------- */
+
+.layout {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 0 40px 16px 8px;
+  transition: padding-right 0.3s ease;
+}
+
+body.panel-open .layout {
+  padding-right: calc(var(--panel-width) + 40px);
+}
+
+.menu {
+  flex: 1 1 25%;
+  min-width: 240px;
+  max-width: 340px;
+}
+
+.teams {
+  flex: 3 1 75%;
+  min-width: 0;
+}
+
+/* ---------- Player list (left card) ---------- */
+
+.card {
+  padding: 4px;
+  background-color: var(--surface);
+  text-align: center;
+}
+
+.element {
+  padding: 5px;
+  margin-top: 1px;
+  text-align: center;
+}
+
+.team-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px;
+}
+
+.team-count input {
+  width: 4.5em;
+  padding: 2px 4px;
+}
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 2px;
+}
+
+.small {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.player-row input,
+.add-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.wide {
+  width: 100%;
+  padding: 6px;
+}
+
+/* ---------- Rolled teams ---------- */
+
+.teams-heading {
+  margin: 0 0 10px;
+  padding: 5px;
+  text-align: center;
+}
+
+.team_folder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.team {
+  flex: 1 1 200px;
+  min-height: 6rem;
+  padding: 6px;
+  background-color: var(--surface-sunken);
+}
+
+.team-title {
+  margin: 0 0 6px;
+  padding: 8px;
+  text-align: center;
+  font-weight: bold;
+}
+
+.team-members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.team-members li {
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: grab;
+}
+
+.team-members li:hover {
+  background-color: var(--surface-raised);
+}
+
+/* ---------- Drag & drop feedback ---------- */
+
+.dragging {
+  opacity: 0.5;
+}
+
+.drop-target {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Side panel ("Frequently used") ---------- */
 
 .side-panel {
   position: fixed;
   top: 0;
-  right: -300px; /* Hide the panel initially */
-  width: 300px;
+  right: calc(-1 * var(--panel-width));
+  z-index: 10;
+  width: var(--panel-width);
   height: 100%;
-  background-color: rgb(25, 25, 25);
-  box-shadow: -2px 0 5px rgba(0,0,0,0.5);
-  transition: right 0.3s ease;
-  padding: 0px;
-  box-sizing: border-box;
+  padding: 5px;
   overflow: auto;
-  
-}
-.side-panel::-webkit-scrollbar {
-  width: 8px;  /* Width of the vertical scrollbar */
-  height: 8px; /* Height of the horizontal scrollbar */
-}
-
-.side-panel::-webkit-scrollbar-thumb {
-  background: #888;  /* Color of the scrollbar thumb */
-  border-radius: 4px;  /* Roundness of the scrollbar thumb */
-}
-
-.side-panel::-webkit-scrollbar-track {
-  background: #f1f1f1;  /* Color of the scrollbar track */
-}
-
-/* Custom scrollbar for Firefox */
-.side-panel {
-  scrollbar-width: thin;  /* Thin scrollbar */
-  scrollbar-color: #888 #f1f1f1;  /* Thumb and track colors */
+  visibility: hidden; /* keeps the hidden panel out of the keyboard tab order */
+  background-color: var(--surface);
+  box-shadow: -2px 0 5px var(--shadow);
+  transition: right 0.3s ease, visibility 0s linear 0.3s;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .side-panel.open {
-  right: 0; /* Slide the panel in */
+  right: 0;
+  visibility: visible;
+  transition: right 0.3s ease;
 }
 
-.draggable {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: move;
-  user-select: none;
+.side-panel::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
-.over {
-  border: 2px dashed #000;
+
+.side-panel::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 4px;
 }
+
+.side-panel::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+.panel-title {
+  margin: 5px;
+  padding: 5px;
+  text-align: center;
+}
+
 .toggle-button {
   position: fixed;
-  top: 5%;
-  right: 300px; /* Align with the panel */
-  transform: translateY(-50%);
+  top: 12px;
+  right: 0;
+  z-index: 11;
   padding: 10px 20px;
-  background-color: gray;
-  color: #fff;
   border: none;
-  cursor: pointer;
-  border-radius: 5px 0 0 5px; /* Rounded corners on the left */
+  border-radius: 5px 0 0 5px;
+  background-color: var(--toggle-bg);
+  color: var(--toggle-text);
   transition: right 0.3s ease;
 }
 
 .side-panel.open + .toggle-button {
-  right: 300px;
+  right: var(--panel-width);
 }
 
-.side-panel:not(.open) + .toggle-button {
-  right: 0;
-}
-.folderinfo{
-  width: 240px;
+.folder {
   display: flex;
-  /* justify-content: flex-end; */
-  align-items: center;
-}
-.name_text{
-  flex-grow: 1;
-}
-.folder_name_text{
-  margin: 0 auto;
-  border: none;
-  outline: none; /* Removes the outline on focus */
-  padding: 10px; /* Adds some padding for better usability */
-  font-size: 16px;
-  background-color: rgb(25, 25, 25);
-}
-
-.folder{
-  flex: 1;
   flex-direction: column;
-  display: flex;
   margin-left: 10px;
-  align-items: center;
-  justify-content: center;
+  padding: 2px;
+  border-radius: 8px;
 }
-.remove{
-  min-width: 30px;
-  min-height: 1ch;
-  height: fit-content;
+
+.root-folder {
+  margin-left: 0;
+}
+
+.folderinfo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0;
+}
+
+.folder_name_text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 8px;
+  font-size: 1rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.root-folder > .folderinfo .folder_name_text {
+  font-weight: bold;
+}
+
+input.folder_name_text {
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: var(--surface-raised);
+  color: var(--text);
+}
+
+input.folder_name_text:hover {
+  border-color: var(--border);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 12px; /* indent players under their folder name */
+  padding: 2px 2px 2px 8px;
+  border-radius: 6px;
+  cursor: grab;
+}
+
+.file:hover {
+  background-color: var(--surface-raised);
+}
+
+.item-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.empty-folder {
+  margin: 0 0 4px 8px;
+  font-style: italic;
+}
+
+/* ---------- Footer ---------- */
+
+.footer {
+  align-self: flex-end;
+  margin: 16px 8px 8px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}
+
+/* ---------- Import dialog ---------- */
+
+.dialog {
+  width: min(560px, calc(100vw - 32px));
+  padding: 16px;
+  border: 2px solid var(--border);
+  border-top-width: 4px;
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 8px 30px var(--shadow);
+}
+
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.dialog h2 {
+  margin: 0 0 4px;
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+.dialog .hint {
+  margin: 0 0 10px;
+}
+
+.dialog textarea {
+  display: block;
+  width: 100%;
+  min-height: 10rem;
+  padding: 6px;
+  resize: vertical;
+  border-radius: 6px;
+}
+
+.import-status {
+  margin: 4px 0 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.import-status.error {
+  color: var(--danger);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+}
+
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.dialog-actions button {
+  padding: 6px 14px;
+  border-radius: 6px;
+}
+
+/* ---------- Toast messages ---------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 4px 12px var(--shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 20px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 700px) {
+  .topbar {
+    padding-right: 64px;
+  }
+
+  .layout,
+  body.panel-open .layout {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 8px 16px;
+  }
+
+  .menu {
+    flex: none;
+    max-width: none;
+  }
+
+  .teams {
+    flex: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }
