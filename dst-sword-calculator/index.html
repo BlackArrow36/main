@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DST Sword Calculator</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 28px;
+  background: #10141d; color: #e8edf5;
+  font-family: system-ui, sans-serif;
+}
+main { max-width: 1050px; margin: auto; }
+.back-link { display: inline-block; color: #9aa8bb; font-size: 14px; text-decoration: none; }
+.back-link:hover { color: #8fc1ff; text-decoration: underline; }
+h1 { margin-bottom: 5px; }
+.sub { color: #9aa8bb; margin-bottom: 10px; }
+code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: #1b2331; padding: 1px 5px; border-radius: 4px; }
+.jump { font-size: 14px; color: #9aa8bb; margin: 0 0 25px; }
+.jump a { color: #8fc1ff; margin-right: 14px; }
+.panel {
+  background: #1b2331; border: 1px solid #303c50;
+  border-radius: 12px; padding: 20px; margin-bottom: 18px;
+}
+h2 { font-size: 18px; margin-top: 0; }
+h3 { font-size: 15px; margin: 22px 0 4px; }
+label { display: block; color: #aab8ca; font-size: 13px; }
+input, select, textarea {
+  width: 100%; padding: 11px; margin-top: 7px;
+  background: #101722; border: 1px solid #43516a;
+  border-radius: 7px; color: white; font-size: 15px;
+}
+input[type=checkbox] { width: auto; margin: 0; accent-color: #64a7ff; }
+input[type=range] { padding: 0; margin: 0; border: 0; background: transparent; accent-color: #338ced; }
+.check {
+  display: flex; align-items: center; gap: 8px;
+  margin: 18px 0 10px; font-size: 14px; color: #d4deeb; cursor: pointer;
+}
+button {
+  background: #397bd4; border: 0; color: white;
+  padding: 10px 15px; border-radius: 7px;
+  cursor: pointer; margin: 5px 5px 5px 0; font: inherit; font-size: 14px;
+}
+button:hover { background: #5597ee; }
+button.ghost { background: transparent; border: 1px solid #43516a; color: #d4deeb; margin: 0; padding: 7px 12px; }
+button.ghost:hover { background: #253043; }
+button:focus-visible, canvas:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid #8fc1ff; outline-offset: 2px;
+}
+.metrics {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr));
+  gap: 12px;
+}
+.metrics.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.metric { background: #111a27; padding: 15px; border-radius: 9px; }
+.metric small { color: #9aacc3; display: block; }
+.metric strong { font-size: 23px; display: block; margin-top: 7px; }
+.metric em { font-style: normal; color: #8596ad; font-size: 12px; display: block; margin-top: 4px; }
+.warning { color: #ffba68; margin-top: 12px; }
+.error { color: #ff8a8a; margin-top: 12px; }
+.warning:empty, .error:empty { display: none; }
+.warning p { margin: 0 0 6px; }
+.formula {
+  font-family: ui-monospace, Consolas, monospace; font-size: 13px;
+  background: #111a27; border-radius: 8px; padding: 12px 14px;
+  margin: 12px 0 16px; white-space: pre-wrap; color: #cfdcec;
+}
+canvas { width: 100%; height: 300px; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: #9aacc3; margin-top: 8px; }
+.legend span::before {
+  content: ''; display: inline-block; margin-right: 6px; vertical-align: middle;
+}
+.legend .k-line::before { width: 14px; height: 2px; border-radius: 1px; background: #338ced; }
+.legend .k-dot::before { width: 8px; height: 8px; border-radius: 50%; background: #e76624; }
+.legend .k-dash::before { width: 14px; height: 0; border-top: 1px dashed #7d8ca3; }
+table { width: 100%; border-collapse: collapse; }
+td, th {
+  padding: 10px; text-align: right;
+  border-bottom: 1px solid #354153; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+td:first-child, th:first-child, td.left, th.left { text-align: left; }
+th { color: #9eb0c8; }
+tr.mark td { color: #70dca7; }
+td.missing { color: #ffba68; }
+td .split { color: #8596ad; font-size: 12px; margin-left: 6px; }
+.muted { color: #94a5bc; font-size: 13px; }
+
+/* Mod options */
+.panel-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px 16px; margin-bottom: 4px;
+}
+.panel-head h2 { margin: 0; }
+.panel-head .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.panel-head .check { margin: 0; }
+.config-layout {
+  display: grid; grid-template-columns: minmax(0, 410px) minmax(0, 1fr);
+  gap: 26px; margin-top: 16px; align-items: start;
+}
+.config-results { position: sticky; top: 12px; }
+.estimates { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.estimates input { padding: 8px 10px; margin-top: 5px; }
+.est-note { margin: 8px 0 14px; font-size: 12px; color: #8596ad; }
+.config-results .error { margin: -6px 0 12px; font-size: 13px; }
+.opt-section + .opt-section { margin-top: 20px; }
+.opt-group {
+  margin: 0 0 2px; font-size: 12px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em; color: #8fc1ff;
+}
+.opt {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: 6px 12px;
+  padding: 13px 0; border-bottom: 1px solid #2a3547;
+}
+.opt:last-child { border-bottom: 0; }
+.opt-label { font-size: 14px; color: #e8edf5; }
+.opt-label small { display: block; color: #8596ad; font-size: 12px; margin-top: 3px; }
+.spinner {
+  display: flex; align-items: center;
+  background: #101722; border: 1px solid #43516a; border-radius: 7px;
+}
+.spinner button {
+  margin: 0; padding: 7px 11px; background: transparent;
+  color: #8fc1ff; border-radius: 6px; font-size: 12px;
+}
+.spinner button:hover:not(:disabled) { background: #22304a; }
+.spinner button:disabled { color: #3a4659; cursor: default; }
+.spinner .val {
+  width: 150px; text-align: center; font-weight: 600; font-size: 14px; line-height: 1.25;
+  font-variant-numeric: tabular-nums; padding: 3px 0;
+}
+.dots { grid-column: 2; display: flex; gap: 5px; justify-content: center; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #2f3c52; }
+.dot.default { box-shadow: 0 0 0 1.5px #1b2331, 0 0 0 3px #9aacc3; }
+.dot.on { background: #338ced; }
+.slide { grid-column: 2; }
+.opt-hover { grid-column: 1 / -1; font-size: 13px; color: #d4deeb; line-height: 1.45; }
+.opt-hover .h-option { display: block; color: #8596ad; font-size: 12px; white-space: pre-line; }
+.opt-hover .h-note { display: block; color: #ffba68; font-size: 12px; }
+.opt-hover .h-note:empty { display: none; }
+.list-edit { grid-column: 1 / -1; display: none; }
+.opt-host.editing .list-edit { display: block; }
+.perk-summary { margin-top: 6px; }
+.perk-summary td, .perk-summary th { white-space: normal; padding: 8px; font-size: 13px; }
+.perk-table td, .perk-table th { padding: 8px; font-size: 13px; }
+.list-edit input { font-family: ui-monospace, Consolas, monospace; font-size: 13px; padding: 8px 10px; margin-top: 5px; }
+.opt .error { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.axis-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 6px; }
+.inline-select { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.inline-select select { width: auto; margin: 0; padding: 6px 8px; font-size: 13px; }
+.chart-wrap { position: relative; }
+.tip {
+  position: absolute; pointer-events: none; z-index: 2;
+  background: #0c121b; border: 1px solid #43516a; border-radius: 8px;
+  padding: 8px 10px; font-size: 12px; color: #9aacc3; white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0,0,0,.35);
+}
+.tip strong { display: block; font-size: 15px; color: #f2f6fb; margin-bottom: 3px; }
+.tip span { display: block; }
+.tip[hidden] { display: none; }
+@media(max-width:900px) {
+  .config-layout { grid-template-columns: 1fr; }
+  .config-results { position: static; }
+}
+@media(max-width:600px) {
+  body { padding: 14px; }
+  .panel { padding: 14px; }
+  canvas { height: 260px; }
+  .metrics.two, .estimates { grid-template-columns: 1fr; }
+  .spinner .val { width: 120px; }
+}
+</style>
+</head>
+<body>
+<main>
+<a class="back-link" href="../index.html"><span aria-hidden="true">&larr;</span> All projects</a>
+<h1>DST Sword Calculator</h1>
+<p class="sub" id="intro"></p>
+<p class="jump">Jump to: <a href="#levels">Levels</a><a href="#stages">Prestige stages</a><a href="#enemies">EXP per kill</a><a href="#perks">Prestige perks</a><a href="#changes">What to change</a></p>
+
+<section class="panel" id="mod-options">
+<div class="panel-head">
+  <h2>1. Mod options</h2>
+  <div class="tools">
+    <label class="check"><input id="editLists" type="checkbox"> Edit option lists</label>
+    <button type="button" class="ghost" id="resetOpts">Reset to defaults</button>
+  </div>
+</div>
+<p class="muted">The leveling and damage options of the mod, with the same lists, labels and defaults as the game's mod settings. Players step through each list one entry at a time, like these arrows; the ringed dot is the default. The prestige perks have <a href="#perks">their own section</a>; crafting and the HP-based bonus hits aren't modeled.</p>
+<div class="config-layout">
+  <div id="options" class="opt-host"></div>
+  <div class="config-results">
+    <div class="estimates">
+      <label>Kills per minute<input id="kpm" type="number" value="4" min="0.1" step="0.5"></label>
+      <label>Enemy health<input id="enemyHp" type="number" value="100" min="1" step="50"></label>
+      <label>Prestiges to show<input id="showP" type="number" value="10" min="0" max="100" step="1"></label>
+    </div>
+    <p class="est-note">For the estimates only, not mod options: how fast you kill, the max health of what you kill (a spider has 100), and how many prestiges the chart and tables cover. Prestige itself has no limit.</p>
+    <div id="estError" class="error"></div>
+    <div class="metrics two" id="cfgMetrics"></div>
+    <div class="axis-row">
+      <strong style="font-size:14px">Damage over the sword's life</strong>
+      <label class="inline-select">X axis
+        <select id="prestigeAxis">
+          <option value="hours">Hours of fighting</option>
+          <option value="kills">Kills</option>
+          <option value="xp">EXP</option>
+        </select>
+      </label>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="prestigeChart" tabindex="0" role="img" aria-label="Sword damage over its life, across the prestiges shown. The prestige stages table lists the same values."></canvas>
+      <div class="tip" id="prestigeTip" hidden><strong id="tipValue"></strong><span id="tipLevel"></span><span id="tipTime"></span></div>
+    </div>
+    <div class="legend"><span class="k-line">Damage</span><span class="k-dot">Prestige (level back to 0, higher level cap)</span><span class="k-dash" id="capLegend">Normal max damage</span></div>
+    <p class="muted">Hover the chart, or focus it and use the arrow keys, to read any point.</p>
+    <div id="cfgWarning" class="warning"></div>
+  </div>
+</div>
+</section>
+
+<section class="panel" id="levels">
+<div class="panel-head">
+  <h2>2. Levels</h2>
+  <label class="inline-select">Stage <select id="levelStage"></select></label>
+</div>
+<p class="muted">One climb from level 0 to the level cap. A new sword uses the normal options; after a prestige, the sword uses the prestige options and a higher level cap.</p>
+<div class="formula" id="levelFormula"></div>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>EXP for this level</th>
+<th>Total EXP</th>
+<th>Kills</th>
+<th>Time</th>
+<th>Damage</th>
+</tr>
+</thead>
+<tbody id="levelTable"></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel" id="stages">
+<h2>3. Prestige stages</h2>
+<p class="muted" style="margin-top:0" id="stagesIntro"></p>
+<div style="overflow-x:auto">
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Level cap</th>
+<th>EXP for the climb</th>
+<th>Kills</th>
+<th>Time</th>
+<th>Total time</th>
+<th>Damage</th>
+</tr>
+</thead>
+<tbody id="stageTable"></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel" id="enemies">
+<h2>4. EXP per kill</h2>
+<div class="formula" id="xpFormula"></div>
+<div style="overflow-x:auto">
+<table>
+<thead id="mobHead"></thead>
+<tbody id="mobTable"></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel" id="perks">
+<div class="panel-head">
+  <h2>5. Prestige perks</h2>
+  <button type="button" class="ghost" id="resetPerks">Reset perks to defaults</button>
+</div>
+<p class="muted">Bonuses that grow with the prestige count. Crit, healing and freezing roll on every hit from prestige 1; bonus loot rolls on every counted kill of a monster or freezable enemy that has loot. Move speed and range also apply before the first prestige. The perks don't change the leveling above, except bonus loot when it gives EXP.</p>
+<div class="config-layout">
+  <div id="perkOptions" class="opt-host"></div>
+  <div class="config-results">
+    <strong style="font-size:14px">Each perk at prestige 1 and its limit</strong>
+    <div style="overflow-x:auto"><table class="perk-summary" id="perkSummary"></table></div>
+    <div id="perkWarning" class="warning"></div>
+  </div>
+</div>
+<h3>Perks by prestige</h3>
+<p class="muted" id="perkTableIntro"></p>
+<div style="overflow-x:auto">
+<table class="perk-table">
+<thead>
+<tr>
+<th>Prestige</th>
+<th>Damage at cap</th>
+<th>Average hit</th>
+<th>Crit</th>
+<th>Speed</th>
+<th>Range</th>
+<th>Heal</th>
+<th>Freeze</th>
+<th>Bonus loot</th>
+</tr>
+</thead>
+<tbody id="perkTable"></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel" id="changes">
+<div class="panel-head">
+  <h2>6. What to change from default to get this state</h2>
+  <button type="button" class="ghost" id="copyChanges">Copy as text</button>
+</div>
+<p class="muted">The options to change in the game's mod settings, starting from the mod's defaults, to match the selections in section 1. Every option not listed stays at its default.</p>
+<div id="changesBody"></div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const EPS = 1e-9;
+// Chart colors, validated together (CVD + contrast) on the #1b2331 panel surface
+const COLORS = {
+  line: '#338ced', prestige: '#e76624',
+  grid: '#2c3748', axis: '#9aacc3', ref: '#7d8ca3', surface: '#1b2331', text: '#d4deeb'
+};
+// "The same as before" in the mod's option lists
+const SAME = -1;
+// Most levels simulated in total. "Prestiges to show" is cut back to stay under it.
+const LEVEL_LIMIT = 2000000;
+
+// BEGIN MOD_OPTIONS: copied from modinfo.lua 2.1.0 by update_options.py. Don't edit by hand.
+const MOD_VERSION = "2.1.0";
+const MOD_OPTIONS = [
+  {"name": "ifprestige", "section": "BASIC OPTIONS", "label": "Prestige", "hover": "", "default": 1, "options": [[0, "False"], [1, "True"]]},
+  {"name": "flat_bonus_damage", "section": "DAMAGE OPTIONS", "label": "Flat bonus damage", "hover": "Bonus damage not affected by multipliers\nOnly base damage will be increased/decreased by multipliers", "default": 1, "options": [[0, "False"], [1, "True"]]},
+  {"name": "base_damage", "section": "DAMAGE OPTIONS", "label": "Base damage", "hover": "Base damage", "default": 55, "options": [[34, "Spear damage"], [40, "40"], [42.5, "Battle spear damage"], [45, "45"], [50, "50"], [51, "Tentaclespike"], [55, "55"], [59.5, "Hambat/Thulecite Club"], [60, "60"], [65, "65"], [68, "Dark Sword"], [70, "70"], [75, "75"], [80, "80"], [85, "85"], [90, "90"], [95, "95"], [100, "100"], [125, "125"]]},
+  {"name": "damage_cap", "section": "DAMAGE OPTIONS", "label": "Damage CAP", "hover": "Damage CAP", "default": 75, "options": [[10, "(10) Minimal"], [20, "(20)"], [45, "(45)"], [50, "(50)"], [55, "(55)"], [60, "(60)"], [65, "(65)"], [70, "(70)"], [75, "(75)"], [80, "(80)"], [85, "(85)"], [90, "(90)"], [95, "(95)"], [100, "(100)"], [110, "(110)"], [125, "(125)"], [150, "(150)"], [175, "(175)"], [200, "(200)"], [225, "(225)"], [250, "(250)"], [275, "(275)"], [300, "(300)"], [325, "(325)"], [350, "(350)"], [375, "(375)"], [400, "(400)"], [425, "(425)"], [450, "(450)"], [475, "(475)"], [500, "(500)"], [750, "(750)"], [1000, "(1000)"], [2500, "(2500)"], [5000, "(5000)"], [7500, "(7500)"], [10000, "(10000)"], [25000, "(25000)"], [50000, "(50000)"], [75000, "(75000)"], [100000, "(100000)"]]},
+  {"name": "damage_buff", "section": "DAMAGE OPTIONS", "label": "Damage per level", "hover": "Damage per level", "default": 1, "options": [[0.1, "0.1 DMG per level"], [0.25, "0.25 DMG per level"], [0.5, "0.5 DMG per level"], [1, "1 DMG per level"], [1.25, "1.25 DMG per level"], [1.5, "1.5 DMG per level"], [2, "2 DMG per level"], [2.5, "2.5 DMG per level"], [3, "3 DMG per level"], [3.5, "3.5 DMG per level"], [4, "4 DMG per level"], [4.5, "4.5 DMG per level"], [5, "5 DMG per level"], [7.5, "7.5 DMG per level"], [10, "10 DMG per level"]]},
+  {"name": "prestige_base_damage", "section": "PRESTIGE DAMAGE", "label": "Prestige base damage", "hover": "Prestige base damage", "default": -1, "options": [[34, "Spear damage"], [40, "40"], [42.5, "Battle spear damage"], [45, "45"], [50, "50"], [51, "Tentaclespike"], [55, "55"], [59.5, "Hambat/Thulecite Club"], [60, "60"], [65, "65"], [68, "Dark Sword"], [70, "70"], [75, "75"], [-1, "Base max damage is the new start"], [80, "80"], [85, "85"], [90, "90"], [95, "95"], [100, "100"], [125, "125"]]},
+  {"name": "prestige_base_levels", "section": "PRESTIGE DAMAGE", "label": "Prestige Base Levels", "hover": "Prestige Base Levels", "default": 25, "options": [[1, "1"], [5, "5"], [10, "10"], [15, "15"], [20, "20"], [25, "25"], [30, "30"], [35, "35"], [40, "40"], [45, "45"], [50, "50"], [55, "55"], [60, "60"], [65, "65"], [70, "70"], [75, "75"], [80, "80"], [85, "85"], [90, "90"], [95, "95"], [100, "100"], [110, "110"], [120, "120"], [125, "125"], [130, "130"], [140, "140"], [150, "150"], [160, "160"], [170, "170"], [175, "175"], [180, "180"], [190, "190"], [200, "200"], [225, "225"], [250, "250"], [275, "275"], [300, "300"], [325, "325"], [350, "350"], [375, "375"], [400, "400"], [425, "425"], [450, "450"], [475, "475"], [500, "500"], [525, "525"], [550, "550"], [575, "575"], [600, "600"], [625, "625"], [650, "650"], [675, "675"], [700, "700"], [725, "725"], [750, "750"]]},
+  {"name": "prestige_damage_buff", "section": "PRESTIGE DAMAGE", "label": "Prestige Damage per level", "hover": "Prestige Damage per level", "default": 1, "options": [[0, "0 DMG per level"], [0.1, "0.1 DMG per level"], [0.25, "0.25 DMG per level"], [0.5, "0.5 DMG per level"], [-1, "The same as before"], [1, "1 DMG per level"], [1.25, "1.25 DMG per level"], [1.5, "1.5 DMG per level"], [2, "2 DMG per level"], [2.5, "2.5 DMG per level"], [3, "3 DMG per level"], [3.5, "3.5 DMG per level"], [4, "4 DMG per level"], [4.5, "4.5 DMG per level"], [5, "5 DMG per level"], [7.5, "7.5 DMG per level"], [10, "10 DMG per level"]]},
+  {"name": "prestige_levels", "section": "PRESTIGE DAMAGE", "label": "prestige max level increase", "hover": "Prestige max level = Prestige Base Levels + this * prestige", "default": 1, "options": [[0, "0"], [1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7"], [8, "8"], [9, "9"], [10, "10"], [15, "15"]]},
+  {"name": "prestige_damage_past_max", "section": "PRESTIGE DAMAGE", "label": "Damage past max level", "hover": "Damage scaling from levels from prestige\nHow much damage will levels gained by the option above", "default": -1, "options": [[0, "0 DMG per level"], [0.1, "0.1 DMG per level"], [0.25, "0.25 DMG per level"], [0.5, "0.5 DMG per level"], [-1, "The same as before"], [1, "1 DMG per level"], [1.25, "1.25 DMG per level"], [1.5, "1.5 DMG per level"], [2, "2 DMG per level"], [2.5, "2.5 DMG per level"], [3, "3 DMG per level"], [3.5, "3.5 DMG per level"], [4, "4 DMG per level"], [4.5, "4.5 DMG per level"], [5, "5 DMG per level"], [7.5, "7.5 DMG per level"], [10, "10 DMG per level"]]},
+  {"name": "crit_buff", "section": "CRIT OPTIONS (P)", "label": "Do you want to be able to crit", "hover": "", "default": 1, "options": [[0, "False"], [1, "True"]]},
+  {"name": "crit_base", "section": "CRIT OPTIONS (P)", "label": "Starting crit damage", "hover": "", "default": 0.2, "options": [[0.05, "5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "crit_chance_base", "section": "CRIT OPTIONS (P)", "label": "Starting crit chance", "hover": "", "default": 0.1, "options": [[0, "0%"], [0.05, "5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "max_crit_buff", "section": "CRIT OPTIONS (P)", "label": "Max crit damage buff", "hover": "", "default": -1, "options": [[0.05, "5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"], [-1, "infinite scaling"]]},
+  {"name": "max_crit_chance", "section": "CRIT OPTIONS (P)", "label": "Max crit chance", "hover": "", "default": 0.5, "options": [[0.05, "5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "crit_damage_per_prestige", "section": "CRIT OPTIONS (P)", "label": "Crit DAMAGE per prestige level", "hover": "", "default": 0.05, "options": [[0.01, "1%"], [0.02, "2%"], [0.025, "2.5%"], [0.03, "3%"], [0.04, "4%"], [0.05, "5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "crit_chance_per_prestige", "section": "CRIT OPTIONS (P)", "label": "Crit chance per prestige level", "hover": "", "default": 0.05, "options": [[0.01, "1%"], [0.02, "2%"], [0.025, "2.5%"], [0.03, "3%"], [0.04, "4%"], [0.05, "5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "speed_buff", "section": "SPEED OPTIONS (P)", "label": "Do you want speed buff", "hover": "", "default": 1, "options": [[0, "False"], [1, "True"]]},
+  {"name": "speed_per_prestige", "section": "SPEED OPTIONS (P)", "label": "speed % per prestige level", "hover": "", "default": 0.05, "options": [[0.01, "1%"], [0.02, "2%"], [0.03, "3%"], [0.04, "4%"], [0.05, "5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "max_speed_buff", "section": "SPEED OPTIONS (P)", "label": "Max speed buff", "hover": "", "default": 0.25, "options": [[0.05, "5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"], [-1, "infinite scaling"]]},
+  {"name": "multidrop_buff", "section": "MULTIDROP (P)", "label": "Bonus loot", "hover": "Prestige can yield bonus loot from enemies", "default": 1, "options": [[0, "False"], [1, "True"]]},
+  {"name": "multidrop_gives_xp", "section": "MULTIDROP (P)", "label": "If multidrop will give EXP too", "hover": "", "default": 0, "options": [[0, "False"], [1, "True"]]},
+  {"name": "prestige_levels_to_multidrop", "section": "MULTIDROP (P)", "label": "level needed", "hover": "What prestige level will be the first one for bonus loot", "default": 5, "options": [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7"], [8, "8"], [9, "9"], [10, "10"], [11, "11"], [12, "12"], [13, "13"], [14, "14"], [15, "15"], [16, "16"], [17, "17"], [18, "18"], [19, "19"], [20, "20"], [25, "25"]]},
+  {"name": "prestige_levels_per_multidrop", "section": "MULTIDROP (P)", "label": "bonus tries", "hover": "How many prestige levels for additional chances", "default": 5, "options": [[1, "1"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7"], [8, "8"], [9, "9"], [10, "10"]]},
+  {"name": "multidrop_max_chance_decrease_per_chance", "section": "MULTIDROP (P)", "label": "decreasing chance", "hover": "By what ammount will the max chance decrease with each chance", "default": 0.1, "options": [[0, "0%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"]]},
+  {"name": "minimal_multidrop_chance", "section": "MULTIDROP (P)", "label": "What the minimal chance is", "hover": "", "default": 0.15, "options": [[0, "0%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "maximal_multidrop_chance", "section": "MULTIDROP (P)", "label": "What the maximal chance is", "hover": "", "default": 0.75, "options": [[0, "0%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "multidrop_chance_per_tries_left", "section": "MULTIDROP (P)", "label": "Chance of drop per chances left", "hover": "", "default": 0.25, "options": [[0, "0%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "base_multidrop_chance", "section": "MULTIDROP (P)", "label": "Base drop chance", "hover": "", "default": 0.15, "options": [[0, "0%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "base_range", "section": "RANGE OPTIONS (P)", "label": "What the base range is", "hover": "", "default": 1, "options": [[0.75, "0.75"], [0.8, "0.8"], [0.9, "0.9"], [1, "1"], [1.1, "1.1"], [1.2, "1.2"], [1.25, "1.25"]]},
+  {"name": "range_buff", "section": "RANGE OPTIONS (P)", "label": "Increasing range with prestige", "hover": "", "default": 1, "options": [[0, "False"], [1, "True"]]},
+  {"name": "range_increase_per_level", "section": "RANGE OPTIONS (P)", "label": "Range increase per prestige", "hover": "", "default": 0.05, "options": [[0, "0"], [0.01, "0.01"], [0.02, "0.02"], [0.025, "0.025"], [0.03, "0.03"], [0.04, "0.04"], [0.05, "0.05"], [0.075, "0.075"], [0.1, "0.1"], [0.2, "0.2"]]},
+  {"name": "max_range", "section": "RANGE OPTIONS (P)", "label": "What the max range is", "hover": "", "default": 1.25, "options": [[0.75, "0.75"], [0.8, "0.8"], [0.9, "0.9"], [1, "1"], [1.1, "1.1"], [1.2, "1.2"], [1.25, "1.25"], [1.3, "1.3"], [1.4, "1.4"], [1.5, "1.5"], [1.6, "1.6"], [1.7, "1.7"], [1.75, "1.75"], [1.8, "1.8"], [1.9, "1.9"], [2, "2"], [2.1, "2.1"], [2.2, "2.2"], [2.25, "2.25"], [2.3, "2.3"], [2.4, "2.4"], [2.5, "2.5"]]},
+  {"name": "healing_buff", "section": "On-Hit HEALING (P)", "label": "If you want on-hit healing", "hover": "", "default": 1, "options": [[0, "False"], [1, "True"]]},
+  {"name": "healing_max_chance", "section": "On-Hit HEALING (P)", "label": "What the max chance is", "hover": "", "default": 0.5, "options": [[0, "0%"], [0.01, "1%"], [0.02, "2%"], [0.03, "3%"], [0.04, "4%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "healing_base_chance", "section": "On-Hit HEALING (P)", "label": "What the base chance is", "hover": "", "default": 0.1, "options": [[0, "0%"], [0.01, "1%"], [0.02, "2%"], [0.03, "3%"], [0.04, "4%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "healing_chance_per_prestige", "section": "On-Hit HEALING (P)", "label": "Healing chance increase", "hover": "Per prestige level chance increase", "default": 0.15, "options": [[0, "0%"], [0.01, "1%"], [0.02, "2%"], [0.03, "3%"], [0.04, "4%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "static_or_percent_healing", "section": "On-Hit HEALING (P)", "label": "STATIC/PERCENT", "hover": "", "default": 0, "options": [[0, "Static"], [1, "Percent"]]},
+  {"name": "healing_ammount_per_prestige", "section": "On-Hit HEALING (P)", "label": "Amount of heal per prestige level", "hover": "Percent -> multiply by 10 and %", "default": 0.1, "options": [[0, "0"], [0.1, "0.1"], [0.2, "0.2"], [0.25, "0.25"], [0.3, "0.3"], [0.4, "0.4"], [0.5, "0.5"], [0.6, "0.6"], [0.7, "0.7"], [0.8, "0.8"], [0.9, "0.9"], [1, "1"], [1.1, "1.1"], [1.2, "1.2"], [1.25, "1.25"], [1.3, "1.3"], [1.4, "1.4"], [1.5, "1.5"], [1.6, "1.6"], [1.7, "1.7"], [1.8, "1.8"], [1.9, "1.9"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7"], [8, "8"], [9, "9"], [10, "10"], [11, "11"], [12, "12"], [13, "13"], [14, "14"], [15, "15"]]},
+  {"name": "max_heal", "section": "On-Hit HEALING (P)", "label": "Max heal amount", "hover": "Percent -> read as if in % of damage", "default": 2, "options": [[0.75, "0.75"], [0.8, "0.8"], [0.9, "0.9"], [1, "1"], [1.1, "1.1"], [1.2, "1.2"], [1.25, "1.25"], [1.3, "1.3"], [1.4, "1.4"], [1.5, "1.5"], [1.6, "1.6"], [1.7, "1.7"], [1.75, "1.75"], [1.8, "1.8"], [1.9, "1.9"], [2, "2"], [2.1, "2.1"], [2.2, "2.2"], [2.25, "2.25"], [2.3, "2.3"], [2.4, "2.4"], [2.5, "2.5"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7"], [8, "8"], [9, "9"], [10, "10"], [11, "11"], [12, "12"], [13, "13"], [14, "14"], [15, "15"]]},
+  {"name": "freeze_buff", "section": "On-Hit FREEZING (P)", "label": "If you want to have on-hit chilling", "hover": "", "default": 1, "options": [[0, "False"], [1, "True"]]},
+  {"name": "freeze_max_chance", "section": "On-Hit FREEZING (P)", "label": "What the freeze max chance is", "hover": "", "default": 0.45, "options": [[0, "0%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "freeze_base_chance", "section": "On-Hit FREEZING (P)", "label": "What the freeze base chance is", "hover": "", "default": 0.15, "options": [[0, "0%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "freeze_chance_per_prestige", "section": "On-Hit FREEZING (P)", "label": "Freeze chance increase", "hover": "", "default": 0.05, "options": [[0, "0%"], [0.01, "1%"], [0.02, "2%"], [0.03, "3%"], [0.04, "4%"], [0.05, "5%"], [0.075, "7.5%"], [0.1, "10%"], [0.15, "15%"], [0.2, "20%"], [0.25, "25%"], [0.3, "30%"], [0.35, "35%"], [0.4, "40%"], [0.45, "45%"], [0.5, "50%"], [0.55, "55%"], [0.6, "60%"], [0.65, "65%"], [0.7, "70%"], [0.75, "75%"], [0.8, "80%"], [0.85, "85%"], [0.9, "90%"], [0.95, "95%"], [1, "100%"]]},
+  {"name": "freeze_base", "section": "On-Hit FREEZING (P)", "label": "Base strength", "hover": "Base amount of frost", "default": 0.7, "options": [[0, "0"], [0.05, "0.05"], [0.1, "0.1"], [0.2, "0.2"], [0.25, "0.25"], [0.3, "0.3"], [0.4, "0.4"], [0.5, "0.5"], [0.6, "0.6"], [0.7, "0.7"], [0.8, "0.8"], [0.9, "0.9"], [1, "1"], [1.1, "1.1"], [1.2, "1.2"], [1.25, "1.25"], [1.3, "1.3"], [1.4, "1.4"], [1.5, "1.5"], [1.6, "1.6"], [1.7, "1.7"], [1.8, "1.8"], [1.9, "1.9"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7"], [8, "8"], [9, "9"], [10, "10"], [11, "11"], [12, "12"], [13, "13"], [14, "14"], [15, "15"]]},
+  {"name": "freeze_max", "section": "On-Hit FREEZING (P)", "label": "Max strength", "hover": "Amount of frost applied", "default": 1.5, "options": [[0, "0"], [0.1, "0.1"], [0.2, "0.2"], [0.25, "0.25"], [0.3, "0.3"], [0.4, "0.4"], [0.5, "0.5"], [0.6, "0.6"], [0.7, "0.7"], [0.8, "0.8"], [0.9, "0.9"], [1, "1"], [1.1, "1.1"], [1.2, "1.2"], [1.25, "1.25"], [1.3, "1.3"], [1.4, "1.4"], [1.5, "1.5"], [1.6, "1.6"], [1.7, "1.7"], [1.8, "1.8"], [1.9, "1.9"], [2, "2"], [2.5, "2.5"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7"], [8, "8"], [9, "9"], [10, "10"], [11, "11"], [12, "12"], [13, "13"], [14, "14"], [15, "15"]]},
+  {"name": "freeze_increase", "section": "On-Hit FREEZING (P)", "label": "Strength increase", "hover": "", "default": 0.1, "options": [[0, "0"], [0.05, "0.05"], [0.1, "0.1"], [0.2, "0.2"], [0.25, "0.25"], [0.3, "0.3"], [0.4, "0.4"], [0.5, "0.5"], [0.6, "0.6"], [0.7, "0.7"], [0.8, "0.8"], [0.9, "0.9"], [1, "1"], [1.1, "1.1"], [1.2, "1.2"], [1.25, "1.25"], [1.3, "1.3"], [1.4, "1.4"], [1.5, "1.5"], [1.6, "1.6"], [1.7, "1.7"], [1.8, "1.8"], [1.9, "1.9"], [2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"], [7, "7"], [8, "8"], [9, "9"], [10, "10"], [11, "11"], [12, "12"], [13, "13"], [14, "14"], [15, "15"]]},
+  {"name": "rounding", "section": "BASIC EXP", "label": "Rounding Value", "hover": "Rounding Value", "default": 0, "options": [[-1, "Floor"], [0, "none"], [1, "Ceil"]]},
+  {"name": "hp_xp", "section": "BASIC EXP", "label": "HP to XP", "hover": "HP to XP", "default": 100, "options": [[1, "Minimal 1"], [10, "Easier3 (10)"], [25, "Easier2 (25)"], [50, "Easier (50)"], [100, "Standard (100)"], [150, "Harder (150)"], [200, "Harder (200)"], [250, "Harder (250)"], [300, "Harder (300)"], [350, "Harder (350)"], [400, "Harder (400)"], [450, "Harder (450)"], [500, "Harder (500)"]]},
+  {"name": "xp_to_max", "section": "BASIC EXP", "label": "EXP to max level", "hover": "EXP a new sword needs from level 0 to max level\nMore levels (lower damage per level) share the same EXP", "default": 2000, "options": [[100, "100"], [250, "250"], [500, "500"], [750, "750"], [1000, "1000"], [1250, "1250"], [1500, "1500"], [2000, "2000"], [2500, "2500"], [3000, "3000"], [4000, "4000"], [5000, "5000"], [7500, "7500"], [10000, "10000"], [15000, "15000"], [20000, "20000"], [30000, "30000"], [50000, "50000"]]},
+  {"name": "xp_curve", "section": "BASIC EXP", "label": "Level curve", "hover": "How much more the later levels cost than the early ones", "default": 1.5, "options": [[1, "Flat"], [1.25, "Gentle"], [1.5, "Normal"], [1.75, "Steep"], [2, "Very steep"], [2.5, "Harsh"], [3, "Extreme"]]},
+  {"name": "prestige_hp_xp", "section": "PRESTIGE EXP", "label": "Prestige HP to XP", "hover": "Prestige HP to XP", "default": -1, "options": [[1, "Minimal 1"], [10, "Easier3 (10)"], [25, "Easier2 (25)"], [50, "Easier (50)"], [100, "Standard (100)"], [-1, "The same as before"], [150, "Harder (150)"], [200, "Harder (200)"], [250, "Harder (250)"], [300, "Harder (300)"], [350, "Harder (350)"], [400, "Harder (400)"], [450, "Harder (450)"], [500, "Harder (500)"]]},
+  {"name": "prestige_xp_to_max", "section": "PRESTIGE EXP", "label": "Prestige EXP to base levels", "hover": "EXP after a prestige from level 0 to Prestige Base Levels\nLevels added by prestige follow the level curve and cost more", "default": -1, "options": [[-1, "The same as before"], [100, "100"], [250, "250"], [500, "500"], [750, "750"], [1000, "1000"], [1250, "1250"], [1500, "1500"], [2000, "2000"], [2500, "2500"], [3000, "3000"], [4000, "4000"], [5000, "5000"], [7500, "7500"], [10000, "10000"], [15000, "15000"], [20000, "20000"], [30000, "30000"], [50000, "50000"]]},
+  {"name": "prestige_xp_curve", "section": "PRESTIGE EXP", "label": "Prestige level curve", "hover": "Level curve after a prestige", "default": -1, "options": [[-1, "The same as before"], [1, "Flat"], [1.25, "Gentle"], [1.5, "Normal"], [1.75, "Steep"], [2, "Very steep"], [2.5, "Harsh"], [3, "Extreme"]]},
+];
+// END MOD_OPTIONS
+
+const nice = v => Number(v.toPrecision(4));
+const fmtNum = v => Number.isFinite(v) ? (+v.toFixed(2)).toLocaleString('en-US') : '—';
+const fmtInt = v => Number.isFinite(v) ? Math.round(v).toLocaleString('en-US') : '—';
+function fmtTime(h) {
+  if (!Number.isFinite(h)) return '—';
+  if (h >= 100) return `${fmtInt(h)} h`;
+  const mins = Math.round(h * 60);
+  if (mins < 60) return `${mins} min`;
+  return `${Math.floor(mins / 60)} h ${String(mins % 60).padStart(2, '0')} min`;
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const stageName = p => p === 0 ? 'New sword' : `Prestige ${p}`;
+// modinfo section titles are upper case ("PRESTIGE DAMAGE", "CRIT OPTIONS (P)"); show them as "Prestige damage", "Crit options (P)"
+const sectionName = s => s.charAt(0) + s.slice(1).toLowerCase().replace(/\bexp\b/g, 'EXP').replace(/\(p\)/g, '(P)');
+const pct = v => `${+(v * 100).toFixed(1)}%`;
+
+// ---------------------------------------------------------------------------
+// The sword model, the same as scripts/prefabs/growingswordextended.lua.
+// settings() resolves the selected options like the prefab does: a Damage CAP
+// below Base damage counts as Base damage, and "The same as before" (-1) takes
+// the value it copies.
+// ---------------------------------------------------------------------------
+function settings() {
+  const v = name => opt[name].values[opt[name].index];
+  const same = (name, fallback) => v(name) === SAME ? fallback : v(name);
+  const base = v('base_damage');
+  const cap = Math.max(v('damage_cap'), base);
+  const per = v('damage_buff');
+  const maxLevel = Math.max(0, Math.floor((cap - base) / per + 1e-6));
+  const N = {
+    base, cap, rawCap: v('damage_cap'), per, maxLevel, ref: maxLevel, top: base + per * maxLevel,
+    hpXp: v('hp_xp'), toMax: v('xp_to_max'), curve: v('xp_curve'),
+  };
+  const pPer = same('prestige_damage_buff', per);
+  const P = {
+    base: same('prestige_base_damage', cap), baseLevels: v('prestige_base_levels'), per: pPer,
+    past: same('prestige_damage_past_max', pPer), levelsPer: v('prestige_levels'),
+    hpXp: same('prestige_hp_xp', N.hpXp), toMax: same('prestige_xp_to_max', N.toMax), curve: same('prestige_xp_curve', N.curve),
+  };
+  P.ref = P.baseLevels;
+  const perks = {
+    crit: { on: v('crit_buff') === 1, base: v('crit_base'), chanceBase: v('crit_chance_base'), maxDmg: v('max_crit_buff'),
+      maxChance: v('max_crit_chance'), dmgPer: v('crit_damage_per_prestige'), chancePer: v('crit_chance_per_prestige') },
+    speed: { on: v('speed_buff') === 1, per: v('speed_per_prestige'), max: v('max_speed_buff') },
+    loot: { on: v('multidrop_buff') === 1, xp: v('multidrop_gives_xp') === 1, start: v('prestige_levels_to_multidrop'),
+      every: v('prestige_levels_per_multidrop'), decrease: v('multidrop_max_chance_decrease_per_chance'),
+      min: v('minimal_multidrop_chance'), max: v('maximal_multidrop_chance'), perLeft: v('multidrop_chance_per_tries_left'), base: v('base_multidrop_chance') },
+    range: { base: v('base_range'), on: v('range_buff') === 1, inc: v('range_increase_per_level'), max: v('max_range') },
+    heal: { on: v('healing_buff') === 1, maxChance: v('healing_max_chance'), baseChance: v('healing_base_chance'),
+      chancePer: v('healing_chance_per_prestige'), percent: v('static_or_percent_healing') === 1, amount: v('healing_ammount_per_prestige'), max: v('max_heal') },
+    freeze: { on: v('freeze_buff') === 1, maxChance: v('freeze_max_chance'), baseChance: v('freeze_base_chance'),
+      chancePer: v('freeze_chance_per_prestige'), base: v('freeze_base'), max: v('freeze_max'), inc: v('freeze_increase') },
+  };
+  return { N, P, perks, prestigeOn: v('ifprestige') === 1, flat: v('flat_bonus_damage') === 1, rounding: v('rounding') };
+}
+const stageCap = (p, S) => p === 0 ? S.N.maxLevel : S.P.baseLevels + S.P.levelsPer * p;
+const sysFor = (p, S) => p === 0 ? S.N : S.P;
+// EXP to reach level L = EXP to max level × (L ÷ max level) ^ level curve
+const expTo = (L, sys) => L <= 0 ? 0 : sys.toMax * Math.pow(L / Math.max(1, sys.ref), sys.curve);
+const damageAt = (L, p, S) => p === 0
+  ? S.N.base + S.N.per * L
+  : S.P.base + S.P.per * Math.min(S.P.baseLevels, L) + S.P.past * Math.max(0, L - S.P.baseLevels);
+const roundXp = (x, S) => S.rounding === -1 ? Math.floor(x) : S.rounding === 1 ? Math.ceil(x) : x;
+const xpPerKill = (hp, sys, S) => roundXp(hp / sys.hpXp, S);
+// Flat bonus damage: the weapon hit is at most Base damage, the rest is a separate unmultiplied hit
+const splitDamage = (total, S) => S.flat ? [Math.min(S.N.base, total), total - Math.min(S.N.base, total)] : [total, 0];
+const curveHint = c => c === 1 ? 'Every level costs the same EXP' : `The first half of the levels takes ${Math.round(Math.pow(0.5, c) * 100)}% of the EXP`;
+
+// ---------------------------------------------------------------------------
+// Prestige perks at prestige P, the same as the prefab's applyCrit, calculateSpeed,
+// calculateRange, healWeilder, applyFreeze and MultiDrop. null = the perk doesn't apply.
+// ---------------------------------------------------------------------------
+function critAt(P, S) {
+  const c = S.perks.crit;
+  if (!S.prestigeOn || !c.on || P <= 0) return null;
+  let dmg = c.base + c.dmgPer * P;
+  if (c.maxDmg !== SAME) dmg = Math.min(c.maxDmg, dmg); // -1: no limit
+  return { chance: Math.min(c.maxChance, c.chanceBase + c.chancePer * P), dmg };
+}
+function speedAt(P, S) {
+  const s = S.perks.speed;
+  if (!S.prestigeOn || !s.on) return 1;
+  const bonus = P * s.per;
+  return 1 + (s.max === SAME ? bonus : Math.min(bonus, s.max)); // -1: no limit
+}
+function rangeAt(P, S) {
+  const r = S.perks.range;
+  if (!S.prestigeOn || P <= 0 || !r.on) return r.base;
+  return Math.min(r.max, r.base + r.inc * P);
+}
+// Static: heal hp per proc. Percent: heal share × the weapon hit.
+function healAt(P, S) {
+  const h = S.perks.heal;
+  if (!S.prestigeOn || !h.on || P <= 0) return null;
+  const chance = Math.min(h.maxChance, h.baseChance + h.chancePer * P);
+  return h.percent ? { chance, share: Math.min(h.max / 100, h.amount / 10 * P) } : { chance, hp: Math.min(h.max, h.amount * P) };
+}
+function freezeAt(P, S) {
+  const f = S.perks.freeze;
+  if (!S.prestigeOn || !f.on || P <= 0) return null;
+  return { chance: Math.min(f.maxChance, f.baseChance + f.chancePer * P), coldness: Math.min(f.max, f.base + f.inc * P) };
+}
+// Each try rolls separately; expected = extra loot rolls per kill on average
+function lootAt(P, S) {
+  const l = S.perks.loot;
+  if (!S.prestigeOn || !l.on || P < l.start) return null;
+  const tries = 1 + Math.floor((P - l.start) / l.every);
+  const chances = [];
+  for (let i = 1; i <= tries; i++) {
+    chances.push(Math.max(l.min, Math.min(l.max - (i - 1) * l.decrease, l.base + (tries - i) * l.perLeft)));
+  }
+  return { tries, chances, expected: chances.reduce((a, c) => a + Math.max(0, Math.min(1, c)), 0) };
+}
+// With "If multidrop will give EXP too", every extra drop gives the kill's EXP again
+const lootExpFactor = (P, S) => { const l = lootAt(P, S); return S.perks.loot.xp && l ? 1 + l.expected : 1; };
+
+// First prestige (from 1) at which start + per × P reaches cap
+function reach(start, per, cap) {
+  if (start + per >= cap - EPS) return 1;
+  if (per <= 0) return Infinity;
+  return Math.ceil((cap - start) / per - EPS);
+}
+const reachText = P => P === Infinity ? 'never reached' : `reached at prestige ${P}`;
+const triesText = l => `${l.tries === 1 ? '1 try' : `${l.tries} tries`}: ${l.chances.map(pct).join(', ')}`;
+const healText = (h, weaponHit) => h.hp !== undefined ? `${fmtNum(h.hp)} HP`
+  : `${pct(h.share)} of the hit` + (weaponHit !== undefined ? ` (${fmtNum(h.share * weaponHit)} HP)` : '');
+
+// One line per perk: its value at prestige 1 and its limit
+function perkInfo(S) {
+  const k = S.perks;
+  const rows = [];
+  const add = (key, label, enabled, p1, limit) => rows.push({ key, label, enabled: S.prestigeOn && enabled, p1, limit });
+  const c1 = critAt(1, S), h1 = healAt(1, S), f1 = freezeAt(1, S);
+  add('critChance', 'Crit chance', k.crit.on, c1 && pct(c1.chance),
+    `${pct(k.crit.maxChance)}, ${reachText(reach(k.crit.chanceBase, k.crit.chancePer, k.crit.maxChance))}`);
+  add('critDamage', 'Crit hit (share of the weapon hit)', k.crit.on, c1 && `+${pct(c1.dmg)}`,
+    k.crit.maxDmg === SAME ? 'No limit' : `+${pct(k.crit.maxDmg)}, ${reachText(reach(k.crit.base, k.crit.dmgPer, k.crit.maxDmg))}`);
+  add('speed', 'Move speed', k.speed.on, `×${fmtNum(speedAt(1, S))}`,
+    k.speed.max === SAME ? 'No limit' : `×${fmtNum(1 + k.speed.max)}, ${reachText(reach(0, k.speed.per, k.speed.max))}`);
+  add('range', `Range (${fmtNum(k.range.base)} before prestige)`, k.range.on, fmtNum(rangeAt(1, S)),
+    `${fmtNum(k.range.max)}, ${reachText(reach(k.range.base, k.range.inc, k.range.max))}`);
+  add('healChance', 'Heal chance', k.heal.on, h1 && pct(h1.chance),
+    `${pct(k.heal.maxChance)}, ${reachText(reach(k.heal.baseChance, k.heal.chancePer, k.heal.maxChance))}`);
+  add('heal', k.heal.percent ? 'Heal (share of the weapon hit)' : 'Heal', k.heal.on, h1 && healText(h1),
+    k.heal.percent ? `${pct(k.heal.max / 100)}, ${reachText(reach(0, k.heal.amount / 10, k.heal.max / 100))}`
+      : `${fmtNum(k.heal.max)} HP, ${reachText(reach(0, k.heal.amount, k.heal.max))}`);
+  add('freezeChance', 'Freeze chance', k.freeze.on, f1 && pct(f1.chance),
+    `${pct(k.freeze.maxChance)}, ${reachText(reach(k.freeze.baseChance, k.freeze.chancePer, k.freeze.maxChance))}`);
+  add('freezeStrength', 'Freeze strength (coldness)', k.freeze.on, f1 && fmtNum(f1.coldness),
+    `${fmtNum(k.freeze.max)}, ${reachText(reach(k.freeze.base, k.freeze.inc, k.freeze.max))}`);
+  const l1 = lootAt(1, S);
+  add('loot', 'Bonus loot', k.loot.on, l1 ? triesText(l1) : `From prestige ${k.loot.start}`,
+    `+1 try every ${plural(k.loot.every, 'prestige')}, no limit`);
+  for (const r of rows) if (!r.enabled) { r.p1 = 'Off'; r.limit = '—'; }
+  return { rows, by: Object.fromEntries(rows.map(r => [r.key, r])) };
+}
+// Option hint for one perk line
+const perkLine = key => S => {
+  const r = perkInfo(S).by[key];
+  if (!r.enabled) return `${r.label.replace(/ \(.*\)$/, '')}: off`;
+  return `${r.label}: ${r.p1} at prestige 1; ${r.limit === 'No limit' ? 'no limit' : `limit ${r.limit}`}`;
+};
+
+const KNOWN_WEAPONS = { 17: 'Torch', 27.2: 'Axe', 34: 'Spear', 42.5: 'Battle Spear', 51: 'Tentacle Spike', 59.5: 'Ham Bat', 68: 'Dark Sword' };
+function weaponHint(v) {
+  if (KNOWN_WEAPONS[v]) return `same as the ${KNOWN_WEAPONS[v]}`;
+  const pct = Math.round((v / 68 - 1) * 100);
+  return pct === 0 ? 'about the Dark Sword' : `${Math.abs(pct)}% ${pct > 0 ? 'stronger' : 'weaker'} than the Dark Sword`;
+}
+
+// ---------------------------------------------------------------------------
+// How the calculator treats each option. hint(S) describes the current selection
+// with the resolved settings S. valid/rule check edited lists; same names the
+// option that "The same as before" copies.
+// ---------------------------------------------------------------------------
+const positive = { valid: v => v > 0 && v <= 1e6, rule: 'use numbers above 0.' };
+const META = {
+  ifprestige: { fixed: true, hint: S => S.prestigeOn
+    ? 'At max level the sword can prestige: level back to 0, prestige options apply, higher level cap'
+    : 'The sword stops at max level; the prestige options do nothing' },
+  flat_bonus_damage: { fixed: true, hint: S => {
+    const [w, b] = splitDamage(S.N.top, S);
+    return S.flat ? `At max level: ${fmtNum(w)} weapon hit (character multipliers apply) + ${fmtNum(b)} bonus hit`
+      : `At max level: one ${fmtNum(w)} weapon hit; character multipliers apply to all of it`;
+  } },
+  base_damage: { ...positive, hint: S => `Level 0: ${fmtNum(S.N.base)} damage, ${weaponHint(S.N.base)}` },
+  damage_cap: { ...positive, hint: S => S.N.rawCap < S.N.base
+    ? `Below Base damage, so the mod uses ${fmtNum(S.N.base)}: max level 0`
+    : `Max level ${S.N.maxLevel}: ${fmtNum(S.N.top)} damage, ${weaponHint(S.N.top)}` },
+  damage_buff: { ...positive, describe: v => `${v} DMG per level`,
+    hint: S => `${plural(S.N.maxLevel, 'level')} from ${fmtNum(S.N.base)} to ${fmtNum(S.N.top)} damage` },
+  prestige_base_damage: { ...positive, same: 'Damage CAP', hint: S => `Prestiged swords start at ${fmtNum(S.P.base)} damage` },
+  prestige_base_levels: { valid: v => Number.isInteger(v) && v >= 1 && v <= 100000, rule: 'use whole numbers from 1.',
+    hint: S => `Prestige 1 caps at level ${stageCap(1, S)}, prestige 10 at ${stageCap(10, S)}` },
+  prestige_damage_buff: { valid: v => v >= 0 && v <= 1e6, rule: 'use numbers from 0.', same: 'Damage per level', describe: v => `${v} DMG per level`,
+    hint: S => `Level 0 to ${S.P.baseLevels}: ${fmtNum(S.P.base)} → ${fmtNum(damageAt(S.P.baseLevels, 1, S))} damage` },
+  prestige_levels: { valid: v => Number.isInteger(v) && v >= 0 && v <= 100000, rule: 'use whole numbers from 0.',
+    hint: S => S.P.levelsPer === 0 ? `Every prestige caps at level ${S.P.baseLevels}`
+      : `Level cap ${[1, 2, 3].map(p => stageCap(p, S)).join(', ')}…` },
+  prestige_damage_past_max: { valid: v => v >= 0 && v <= 1e6, rule: 'use numbers from 0.', same: 'Prestige Damage per level', describe: v => `${v} DMG per level`,
+    hint: S => S.P.past === 0 ? `Levels added by prestige give no damage: every prestige tops out at ${fmtNum(damageAt(stageCap(1, S), 1, S))}`
+      : `Prestige 1 tops out at ${fmtNum(damageAt(stageCap(1, S), 1, S))}, prestige 10 at ${fmtNum(damageAt(stageCap(10, S), 10, S))}` },
+  rounding: { fixed: true, hint: S => `A hound (150 health) gives ${fmtNum(xpPerKill(150, S.N, S))} EXP` },
+  hp_xp: { ...positive, describe: v => `(${v})`, hint: S => `A spider (100 health) gives ${fmtNum(xpPerKill(100, S.N, S))} EXP, a hound ${fmtNum(xpPerKill(150, S.N, S))}` },
+  xp_to_max: { ...positive, hint: S => {
+    const perKill = xpPerKill(100, S.N, S);
+    return perKill > 0 ? `About ${fmtInt(Math.ceil(S.N.toMax / perKill - EPS))} spider kills for ${plural(S.N.maxLevel, 'level')}` : 'Spiders give no EXP with these settings';
+  } },
+  xp_curve: { valid: v => v > 0 && v <= 10, rule: 'use numbers above 0, up to 10.', hint: S => curveHint(S.N.curve) },
+  prestige_hp_xp: { ...positive, same: 'HP to XP', describe: v => `(${v})`, hint: S => `A spider (100 health) gives ${fmtNum(xpPerKill(100, S.P, S))} EXP` },
+  prestige_xp_to_max: { ...positive, same: 'EXP to max level',
+    hint: S => `${fmtInt(S.P.toMax)} EXP to level ${S.P.baseLevels}; the prestige 1 climb (level ${stageCap(1, S)}) takes ${fmtInt(expTo(stageCap(1, S), S.P))}` },
+  prestige_xp_curve: { valid: v => v > 0 && v <= 10, rule: 'use numbers above 0, up to 10.', same: 'Level curve', hint: S => curveHint(S.P.curve) },
+};
+
+// Prestige perks. needs = the perk's on/off option; minus1 = what -1 means in the list.
+const fraction = { valid: v => v >= 0 && v <= 100, rule: 'use numbers from 0 (0.05 is 5%).', describe: pct };
+const amount = { valid: v => v >= 0 && v <= 100000, rule: 'use numbers from 0.', describe: String };
+const everyPrestige = { valid: v => Number.isInteger(v) && v >= 1 && v <= 100000, rule: 'use whole numbers from 1.', describe: String };
+const lootHint = S => {
+  const l = S.perks.loot;
+  if (!S.prestigeOn || !l.on) return 'Bonus loot: off';
+  return `Prestige ${l.start}: ${triesText(lootAt(l.start, S))} · prestige ${l.start + l.every}: ${triesText(lootAt(l.start + l.every, S))}`;
+};
+const crit = (key, extra) => ({ ...fraction, needs: 'crit_buff', hint: perkLine(key), ...extra });
+const speed = extra => ({ ...fraction, needs: 'speed_buff', hint: perkLine('speed'), ...extra });
+const loot = extra => ({ ...fraction, needs: 'multidrop_buff', hint: lootHint, ...extra });
+const heal = (key, extra) => ({ ...fraction, needs: 'healing_buff', hint: perkLine(key), ...extra });
+const freeze = (key, extra) => ({ ...fraction, needs: 'freeze_buff', hint: perkLine(key), ...extra });
+Object.assign(META, {
+  crit_buff: { fixed: true, hint: S => { const c = critAt(1, S); return c ? `Prestige 1: ${pct(c.chance)} chance of an extra hit for ${pct(c.dmg)} of the weapon hit` : 'No crits'; } },
+  crit_base: crit('critDamage'),
+  crit_chance_base: crit('critChance'),
+  max_crit_buff: crit('critDamage', { minus1: 'infinite scaling' }),
+  max_crit_chance: crit('critChance'),
+  crit_damage_per_prestige: crit('critDamage'),
+  crit_chance_per_prestige: crit('critChance'),
+  speed_buff: { fixed: true, hint: perkLine('speed') },
+  speed_per_prestige: speed(),
+  max_speed_buff: speed({ minus1: 'infinite scaling' }),
+  multidrop_buff: { fixed: true, hint: lootHint },
+  multidrop_gives_xp: { fixed: true, needs: 'multidrop_buff', hint: S => {
+    const l = S.perks.loot, P = Math.max(10, l.start);
+    return l.xp ? `Each extra drop gives the kill's EXP again: about ×${fmtNum(lootExpFactor(P, S))} EXP per kill at prestige ${P}` : 'Extra drops give no EXP';
+  } },
+  prestige_levels_to_multidrop: loot(everyPrestige),
+  prestige_levels_per_multidrop: loot(everyPrestige),
+  multidrop_max_chance_decrease_per_chance: loot(),
+  minimal_multidrop_chance: loot(),
+  maximal_multidrop_chance: loot(),
+  multidrop_chance_per_tries_left: loot(),
+  base_multidrop_chance: loot(),
+  base_range: { ...amount, hint: S => `Range ${fmtNum(S.perks.range.base)} before prestige` + (S.prestigeOn && S.perks.range.on ? `; ${fmtNum(rangeAt(1, S))} at prestige 1` : '') },
+  range_buff: { fixed: true, hint: perkLine('range') },
+  range_increase_per_level: { ...amount, needs: 'range_buff', hint: perkLine('range') },
+  max_range: { ...amount, needs: 'range_buff', hint: perkLine('range') },
+  healing_buff: { fixed: true, hint: S => { const h = healAt(1, S); return h ? `Prestige 1: ${pct(h.chance)} chance to heal ${healText(h)}` : 'No healing'; } },
+  healing_max_chance: heal('healChance'),
+  healing_base_chance: heal('healChance'),
+  healing_chance_per_prestige: heal('healChance'),
+  static_or_percent_healing: { fixed: true, needs: 'healing_buff', hint: perkLine('heal') },
+  healing_ammount_per_prestige: heal('heal', amount),
+  max_heal: heal('heal', amount),
+  freeze_buff: { fixed: true, hint: S => { const f = freezeAt(1, S); return f ? `Prestige 1: ${pct(f.chance)} chance to add ${fmtNum(f.coldness)} coldness` : 'No freezing'; } },
+  freeze_max_chance: freeze('freezeChance'),
+  freeze_base_chance: freeze('freezeChance'),
+  freeze_chance_per_prestige: freeze('freezeChance'),
+  freeze_base: freeze('freezeStrength', amount),
+  freeze_max: freeze('freezeStrength', amount),
+  freeze_increase: freeze('freezeStrength', amount),
+});
+
+const options = MOD_OPTIONS.map(mod => {
+  const entries = mod.options.map(([data, description]) => ({ data, description }));
+  const defaultIndex = entries.findIndex(e => e.data === mod.default);
+  return { mod, meta: META[mod.name], entries, values: entries.map(e => e.data), defaultIndex, index: defaultIndex, error: '', el: {} };
+});
+const opt = Object.fromEntries(options.map(o => [o.mod.name, o]));
+const origDescription = (o, v) => (o.mod.options.find(([d]) => d === v) || [])[1];
+const describe = (o, v) => origDescription(o, v) ?? (v === SAME ? (o.meta.minus1 || 'The same as before') : o.meta.describe ? o.meta.describe(v) : String(v));
+const listText = o => o.values.map((v, i) => (i === o.defaultIndex ? '*' : '') + v).join(', ');
+const isPerk = o => o.mod.section.includes('(P)');
+// Options that only matter once the sword has prestiged (base range applies from the start)
+const isPrestigeOption = o => o.mod.name.startsWith('prestige_') || (isPerk(o) && o.mod.name !== 'base_range');
+const isOn = name => opt[name].values[opt[name].index] === 1;
+
+// Edited lists keep the order they are typed in, like modinfo.lua
+function parseList(o, text) {
+  const values = [];
+  let defVal = null, starNext = false;
+  for (const tok of text.split(/[\s,;]+/).filter(Boolean)) {
+    if (tok === '*') { starNext = true; continue; }
+    const star = starNext || tok.includes('*');
+    starNext = false;
+    const clean = tok.replace(/\*/g, '');
+    const v = Number(clean);
+    if (clean === '' || !Number.isFinite(v)) return { error: `"${tok}" is not a number.` };
+    const minus1 = o.meta.same ? 'The same as before' : o.meta.minus1;
+    if (!(v === SAME && minus1) && !o.meta.valid(v)) return { error: `${tok}: ${o.meta.rule}${minus1 ? ` -1 means "${minus1}".` : ''}` };
+    if (!values.includes(v)) values.push(v);
+    if (star) defVal = v;
+  }
+  if (values.length < 2) return { error: 'Give at least two values.' };
+  const keep = values.indexOf(o.values[o.defaultIndex]);
+  return { values, defaultIndex: defVal !== null ? values.indexOf(defVal) : Math.max(0, keep) };
+}
+
+function buildOptions() {
+  // Perk options go in the Prestige perks section, the rest in section 1; both keep modinfo order
+  const lastSection = {};
+  for (const o of options) {
+    const host = isPerk(o) ? $('perkOptions') : $('options');
+    let section = lastSection[host.id];
+    if (!section || section.dataset.group !== o.mod.section) {
+      section = document.createElement('div');
+      section.className = 'opt-section';
+      section.dataset.group = o.mod.section;
+      const heading = document.createElement('h3');
+      heading.className = 'opt-group';
+      heading.textContent = sectionName(o.mod.section);
+      section.appendChild(heading);
+      host.appendChild(section);
+      lastSection[host.id] = section;
+    }
+    const row = document.createElement('div');
+    row.className = 'opt';
+    row.innerHTML = `
+      <div class="opt-label"><span></span><small></small></div>
+      <div class="spinner" role="group">
+        <button type="button" class="prev">◀</button>
+        <span class="val" aria-live="polite"></span>
+        <button type="button" class="next">▶</button>
+      </div>
+      <div class="dots" aria-hidden="true"></div>
+      <input type="range" class="slide" min="0" step="1">
+      <div class="opt-hover"><span class="h-value"></span><span class="h-option"></span><span class="h-note"></span></div>
+      ${o.meta.fixed ? '' : `<label class="list-edit">Entries in order (mark the default with *${o.meta.same ? '; -1 is "The same as before"' : o.meta.minus1 ? `; -1 is "${o.meta.minus1}"` : ''})<input type="text" class="list-input" spellcheck="false" autocomplete="off"></label>`}
+      <div class="error"></div>`;
+    const q = s => row.querySelector(s);
+    o.el = {
+      label: q('.opt-label span'), clicks: q('.opt-label small'),
+      prev: q('.prev'), next: q('.next'), val: q('.val'), dots: q('.dots'), slide: q('.slide'),
+      hValue: q('.h-value'), hOption: q('.h-option'), hNote: q('.h-note'),
+      input: q('.list-input'), error: q('.error')
+    };
+    const name = `${o.mod.label} (${sectionName(o.mod.section)})`;
+    o.el.label.textContent = o.mod.label;
+    q('.spinner').setAttribute('aria-label', name);
+    o.el.prev.setAttribute('aria-label', `Previous ${name} value`);
+    o.el.next.setAttribute('aria-label', `Next ${name} value`);
+    o.el.slide.setAttribute('aria-label', `${name}: entry`);
+    o.el.prev.addEventListener('click', () => step(o, -1));
+    o.el.next.addEventListener('click', () => step(o, 1));
+    o.el.slide.addEventListener('input', () => { o.index = Number(o.el.slide.value); render(); });
+    row.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        step(o, e.key === 'ArrowLeft' ? -1 : 1);
+      }
+    });
+    if (o.el.input) {
+      o.el.input.value = listText(o);
+      o.el.input.addEventListener('input', () => onListEdit(o));
+    }
+    section.appendChild(row);
+  }
+}
+
+function step(o, d) {
+  const next = Math.max(0, Math.min(o.values.length - 1, o.index + d));
+  if (next === o.index) return;
+  const focused = document.activeElement;
+  o.index = next;
+  render();
+  // A button that just became disabled loses focus: hand it to its partner.
+  if (focused && focused.disabled) (focused === o.el.prev ? o.el.next : o.el.prev).focus();
+}
+
+function onListEdit(o) {
+  const r = parseList(o, o.el.input.value);
+  if (r.error) {
+    o.error = r.error;
+  } else {
+    const current = o.values[o.index];
+    o.error = '';
+    o.values = r.values;
+    o.defaultIndex = r.defaultIndex;
+    const keep = o.values.indexOf(current);
+    o.index = keep >= 0 ? keep : o.defaultIndex;
+  }
+  render();
+}
+
+function renderOptions() {
+  const S = sim.S;
+  document.querySelectorAll('.opt-host').forEach(h => h.classList.toggle('editing', $('editLists').checked));
+  for (const o of options) {
+    const v = o.values[o.index];
+    const n = o.values.length;
+    o.el.val.textContent = describe(o, v);
+    o.el.prev.disabled = o.index === 0;
+    o.el.next.disabled = o.index === n - 1;
+    const d = o.index - o.defaultIndex;
+    o.el.clicks.textContent = d === 0 ? 'Default'
+      : `${plural(Math.abs(d), 'click')} ${d > 0 ? 'right' : 'left'} of the default`;
+    // Short lists show a dot per entry; long ones a slider to jump through them
+    const long = n > 12;
+    o.el.dots.hidden = long;
+    o.el.slide.hidden = !long;
+    if (long) {
+      o.el.slide.max = n - 1;
+      o.el.slide.value = o.index;
+      o.el.dots.replaceChildren();
+    } else {
+      o.el.dots.replaceChildren(...o.values.map((_, i) => {
+        const s = document.createElement('span');
+        s.className = 'dot' + (i === o.index ? ' on' : '') + (i === o.defaultIndex ? ' default' : '');
+        return s;
+      }));
+    }
+    const hint = o.meta.hint(S);
+    o.el.hValue.textContent = v === SAME && o.meta.same ? `Same as ${o.meta.same}. ${hint}` : hint;
+    o.el.hOption.textContent = o.mod.hover;
+    const notes = [];
+    if (isPrestigeOption(o) && !S.prestigeOn) notes.push('No effect while Prestige is False.');
+    else if (o.meta.needs && !isOn(o.meta.needs)) notes.push(`No effect while "${opt[o.meta.needs].mod.label}" is False.`);
+    o.el.hNote.textContent = notes.join(' ');
+    o.el.error.textContent = o.error;
+  }
+}
+
+// Estimate inputs (not mod options)
+const posNum = id => { const raw = $(id).value, v = Number(raw); return raw !== '' && v > 0 ? v : NaN; };
+const kpm = () => posNum('kpm');
+const enemyHp = () => posNum('enemyHp');
+function wantedPrestiges() {
+  const raw = $('showP').value, v = Number(raw);
+  return raw !== '' && Number.isInteger(v) && v >= 0 && v <= 100 ? v : NaN;
+}
+
+// Max health from the game's tuning.lua
+const MOBS = [
+  { name: 'Spider', hp: 100 },
+  { name: 'Hound', hp: 150 },
+  { name: 'Pig', hp: 250 },
+  { name: 'Spider Warrior', hp: 400 },
+  { name: 'Tallbird', hp: 800 },
+  { name: 'Beefalo', hp: 1000 },
+  { name: 'Treeguard', hp: 3000 },
+  { name: 'Deerclops', hp: 4000 },
+  { name: 'Bearger', hp: 6000 },
+  { name: 'Dragonfly', hp: 27500 },
+];
+
+// One climb from level 0 to the level cap per stage (new sword, then each prestige).
+// xp[L] is the EXP to reach level L within the climb.
+function simulate() {
+  const S = settings();
+  const wanted = wantedPrestiges();
+  const want = S.prestigeOn && Number.isFinite(wanted) ? wanted : 0;
+  let count = 0, levels = S.N.maxLevel + 1;
+  while (count < want && levels + stageCap(count + 1, S) + 1 <= LEVEL_LIMIT) {
+    count++;
+    levels += stageCap(count, S) + 1;
+  }
+  const hp = enemyHp(), rate = kpm();
+  const stages = [];
+  let offXp = 0, offKills = 0, offHours = 0;
+  for (let p = 0; p <= count; p++) {
+    const sys = sysFor(p, S), cap = stageCap(p, S);
+    // With "If multidrop will give EXP too", bonus loot multiplies the EXP per kill
+    const perKill = xpPerKill(hp, sys, S) * lootExpFactor(p, S);
+    const xp = new Float64Array(cap + 1);
+    for (let L = 1; L <= cap; L++) xp[L] = expTo(L, sys);
+    const s = { p, sys, cap, xp, perKill: perKill > 0 ? perKill : NaN, offXp, offKills, offHours, total: xp[cap], start: damageAt(0, p, S), top: damageAt(cap, p, S) };
+    s.kills = killsFor(s, s.total);
+    s.hours = hoursFor(s, s.total, rate);
+    stages.push(s);
+    offXp += s.total; offKills += s.kills; offHours += s.hours;
+  }
+  return { S, stages, count, wanted, limited: count < want, hp, rate, totalXp: offXp, totalKills: offKills, totalHours: offHours };
+}
+const killsFor = (s, xp) => xp <= 0 ? 0 : Math.ceil(xp / s.perKill - EPS);
+const hoursFor = (s, xp, rate) => xp / s.perKill / rate / 60;
+
+let sim = null;
+
+function render() {
+  sim = simulate();
+  renderOptions();
+  renderEstimateErrors();
+  renderConfigMetrics();
+  renderConfigWarnings();
+  renderStageSelect();
+  renderLevels();
+  renderStages();
+  renderMobs();
+  renderPerks();
+  renderChanges();
+  drawPrestigeChart(true);
+}
+
+function renderEstimateErrors() {
+  const errs = [];
+  if (!Number.isFinite(kpm())) errs.push('Enter a kill rate above 0 to see the times.');
+  if (!Number.isFinite(enemyHp())) errs.push('Enter an enemy health above 0 to see kills and times.');
+  else if (sim.stages.some(s => !Number.isFinite(s.perKill))) errs.push(`With these EXP options, a ${fmtInt(enemyHp())}-health enemy gives 0 EXP, so there are no kills or times.`);
+  if (!Number.isFinite(sim.wanted)) errs.push('Enter a whole number of prestiges from 0 to 100.');
+  $('estError').textContent = errs.join(' ');
+}
+
+function metricTile(label, value, sub) {
+  return `<div class="metric"><small>${esc(label)}</small><strong>${esc(value)}</strong><em>${esc(sub)}</em></div>`;
+}
+
+function renderConfigMetrics() {
+  const { S, stages, count } = sim;
+  const first = stages[0];
+  const tiles = [
+    metricTile('Max level (new sword)', String(S.N.maxLevel), `${fmtNum(S.N.base)} → ${fmtNum(S.N.top)} damage, +${fmtNum(S.N.per)} per level`),
+    metricTile('First max level', fmtTime(first.hours), `${fmtInt(first.total)} EXP · ${fmtInt(first.kills)} kills`),
+  ];
+  if (!S.prestigeOn) {
+    tiles.push(metricTile('Each prestige', '—', 'Prestige is off'), metricTile('After prestiges', '—', 'Prestige is off'));
+  } else {
+    tiles.push(metricTile('Each prestige', `+${plural(S.P.levelsPer, 'level')}`, `+${fmtNum(S.P.levelsPer * S.P.past)} max damage each time, no limit`));
+    if (count > 0) {
+      const last = stages[count];
+      tiles.push(metricTile(`After ${plural(count, 'prestige')}`, `${fmtNum(last.top)} damage`, `Level cap ${last.cap} · ${fmtTime(sim.totalHours)} of fighting in total`));
+    } else {
+      tiles.push(metricTile('After prestiges', '—', 'Set Prestiges to show above 0'));
+    }
+  }
+  $('cfgMetrics').innerHTML = tiles.join('');
+}
+
+function renderConfigWarnings() {
+  const { S } = sim;
+  const out = [];
+  if (S.N.rawCap < S.N.base) {
+    out.push(`Damage CAP (${fmtNum(S.N.rawCap)}) is below Base damage (${fmtNum(S.N.base)}). The mod raises it to ${fmtNum(S.N.base)}, so a new sword has max level 0.`);
+  } else if (Math.abs((S.N.cap - S.N.base) / S.N.per - S.N.maxLevel) > 1e-6) {
+    out.push(`(${fmtNum(S.N.cap)} − ${fmtNum(S.N.base)}) ÷ ${fmtNum(S.N.per)} is not a whole number of levels, so the max level is ${S.N.maxLevel} (${fmtNum(S.N.top)} damage, not ${fmtNum(S.N.cap)}).`);
+  }
+  if (!S.prestigeOn) {
+    out.push('Prestige is False: the sword stops at max level and the prestige options do nothing.');
+  } else {
+    if (S.P.levelsPer === 0) out.push('prestige max level increase is 0, so every prestige has the same level cap.');
+    if (S.P.past === 0 && S.P.levelsPer > 0) out.push(`Damage past max level is 0: the levels added by prestige give no damage, so damage stops at ${fmtNum(damageAt(S.P.baseLevels, 1, S))}.`);
+  }
+  if (sim.limited) out.push(`Showing only the first ${plural(sim.count, 'prestige')} so the page stays fast (the level caps get very high).`);
+  $('cfgWarning').innerHTML = out.map(t => `<p>${esc(t)}</p>`).join('');
+}
+
+function renderStageSelect() {
+  const sel = $('levelStage');
+  const cur = Math.min(Number(sel.value) || 0, sim.count);
+  if (sel.options.length !== sim.count + 1) {
+    sel.innerHTML = sim.stages.map(s => `<option value="${s.p}">${stageName(s.p)}</option>`).join('');
+  }
+  sel.value = String(cur);
+}
+
+function damageCell(total) {
+  const [w, b] = splitDamage(total, sim.S);
+  return fmtNum(total) + (sim.S.flat && b > 0 ? `<span class="split">${fmtNum(w)} + ${fmtNum(b)}</span>` : '');
+}
+
+function renderLevels() {
+  const { S } = sim;
+  const s = sim.stages[Number($('levelStage').value) || 0];
+  const { sys, cap, xp } = s;
+  const W = 22;
+  const line = (label, text) => label.padEnd(W) + '=  ' + text;
+  const cont = text => ''.padEnd(W) + '=  ' + text;
+  let out;
+  if (s.p === 0) {
+    out = [
+      'New sword: normal options',
+      line('Max level', '⌊(Damage CAP − Base damage) ÷ Damage per level⌋'),
+      cont(`⌊(${fmtNum(S.N.cap)} − ${fmtNum(S.N.base)}) ÷ ${fmtNum(S.N.per)}⌋  =  ${S.N.maxLevel}`),
+      line('EXP to reach level L', 'EXP to max level × (L ÷ max level) ^ Level curve'),
+      cont(`${fmtNum(sys.toMax)} × (L ÷ ${Math.max(1, sys.ref)}) ^ ${sys.curve}`),
+      line('Damage at level L', `${fmtNum(S.N.base)} + ${fmtNum(S.N.per)} × L`),
+    ];
+  } else {
+    out = [
+      `${stageName(s.p)}: prestige options`,
+      line('Level cap', 'Prestige Base Levels + prestige max level increase × prestige'),
+      cont(`${S.P.baseLevels} + ${S.P.levelsPer} × ${s.p}  =  ${cap}`),
+      line('EXP to reach level L', 'Prestige EXP to base levels × (L ÷ Prestige Base Levels) ^ Prestige level curve'),
+      cont(`${fmtNum(sys.toMax)} × (L ÷ ${Math.max(1, sys.ref)}) ^ ${sys.curve}`),
+      line('Damage at level L', `${fmtNum(S.P.base)} + ${fmtNum(S.P.per)} × min(L, ${S.P.baseLevels}) + ${fmtNum(S.P.past)} × max(0, L − ${S.P.baseLevels})`),
+      cont(`${fmtNum(s.top)} at the cap`),
+    ];
+  }
+  if (S.flat) out.push('Flat bonus damage: weapon hit up to Base damage (' + fmtNum(S.N.base) + '), the rest as a bonus hit');
+  $('levelFormula').textContent = out.join('\n');
+
+  if (cap === 0) {
+    $('levelTable').innerHTML = '<tr><td colspan="6" class="left">Level cap is 0: nothing to level.</td></tr>';
+    return;
+  }
+  const every = cap <= 50 ? 5 : cap <= 120 ? 10 : niceStep(cap, 10);
+  const shown = new Set([1, cap]);
+  for (let L = every; L < cap; L += every) shown.add(L);
+  if (s.p > 0 && S.P.baseLevels < cap) shown.add(S.P.baseLevels);
+  $('levelTable').innerHTML = [...shown].filter(L => L >= 1 && L <= cap).sort((a, b) => a - b).map(L => `<tr class="${L === cap ? 'mark' : ''}">
+      <td>${L}${L === cap ? ' (max)' : s.p > 0 && L === S.P.baseLevels ? ' (base levels)' : ''}</td>
+      <td>${fmtNum(xp[L] - xp[L - 1])}</td>
+      <td>${fmtNum(xp[L])}</td>
+      <td>${fmtInt(killsFor(s, xp[L]))}</td>
+      <td>${fmtTime(hoursFor(s, xp[L], sim.rate))}</td>
+      <td>${damageCell(damageAt(L, s.p, S))}</td>
+    </tr>`).join('');
+}
+
+function renderStages() {
+  const { S } = sim;
+  $('stagesIntro').textContent = S.prestigeOn
+    ? `Each stage is one climb from level 0 to its level cap. Prestiging at the cap sends the level back to 0, switches the sword to the prestige options and raises the level cap by ${plural(S.P.levelsPer, 'level')}. EXP past the cap carries over, so the times assume a prestige as soon as the cap is reached. Prestige has no limit: this table shows the first ${plural(sim.count, 'prestige')} (Prestiges to show, in section 1).`
+    : 'Prestige is False, so the sword makes one climb and stops at max level.';
+  if (lootGivesExp(S)) {
+    const l = S.perks.loot;
+    $('stagesIntro').textContent += ` Bonus loot gives EXP: from prestige ${l.start}, each kill counts about ×${fmtNum(lootExpFactor(l.start, S))} EXP, more with every extra try (the times assume the enemies are monsters or freezable, with loot).`;
+  }
+  $('stageTable').innerHTML = sim.stages.map(s => `<tr>
+      <td>${stageName(s.p)}</td>
+      <td>${s.cap}</td>
+      <td>${fmtInt(s.total)}</td>
+      <td>${fmtInt(s.kills)}</td>
+      <td>${fmtTime(s.hours)}</td>
+      <td>${fmtTime(s.offHours + s.hours)}</td>
+      <td>${fmtNum(s.start)} → ${fmtNum(s.top)}</td>
+    </tr>`).join('');
+}
+
+function renderMobs() {
+  const { S } = sim;
+  const roundName = { '-1': 'Floor', 0: 'none', 1: 'Ceil' }[S.rounding];
+  const prestigeDiffers = S.prestigeOn && S.P.hpXp !== S.N.hpXp;
+  $('xpFormula').textContent =
+`EXP per kill  =  enemy max health ÷ HP to XP   (Rounding Value: ${roundName})
+              =  max health ÷ ${fmtNum(S.N.hpXp)}` + (prestigeDiffers ? `\nAfter a prestige: max health ÷ ${fmtNum(S.P.hpXp)} (Prestige HP to XP)` : '')
+    + (lootGivesExp(S) ? `\nFrom prestige ${S.perks.loot.start}: × (1 + extra loot rolls) on monsters and freezable enemies with loot (bonus loot gives EXP)` : '');
+  const need0 = expTo(S.N.maxLevel, S.N);
+  const need1 = expTo(stageCap(1, S), S.P);
+  const factor1 = lootExpFactor(1, S);
+  $('mobHead').innerHTML = `<tr><th>Enemy</th><th>Max health</th><th>EXP per kill</th>${prestigeDiffers ? '<th>After a prestige</th>' : ''}<th>Kills to max level (new sword)</th>${S.prestigeOn ? '<th>Kills for the prestige 1 climb</th>' : ''}</tr>`;
+  const kills = (need, xp) => need <= 0 ? '0' : xp > 0 ? fmtInt(Math.ceil(need / xp - EPS)) : '—';
+  $('mobTable').innerHTML = MOBS.map(m => {
+    const xpN = xpPerKill(m.hp, S.N, S), xpP = xpPerKill(m.hp, S.P, S);
+    return `<tr>
+      <td>${esc(m.name)}</td>
+      <td>${fmtInt(m.hp)}</td>
+      <td>${fmtNum(xpN)}</td>
+      ${prestigeDiffers ? `<td>${fmtNum(xpP)}</td>` : ''}
+      <td>${kills(need0, xpN)}</td>
+      ${S.prestigeOn ? `<td>${kills(need1, xpP * factor1)}</td>` : ''}
+    </tr>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------------------
+// Prestige perks section
+// ---------------------------------------------------------------------------
+const lootGivesExp = S => S.prestigeOn && S.perks.loot.on && S.perks.loot.xp;
+
+// Every prestige up to 20 rows; past that the first 10 and then every 5th or 10th
+function perkRows(count) {
+  if (count <= 20) return Array.from({ length: count }, (_, i) => i + 1);
+  const rows = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, count]);
+  const step = count <= 50 ? 5 : 10;
+  for (let P = 10 + step; P < count; P += step) rows.add(P);
+  return [...rows].sort((a, b) => a - b);
+}
+
+function renderPerks() {
+  const { S } = sim;
+  const info = perkInfo(S);
+  $('perkSummary').innerHTML = '<thead><tr><th>Perk</th><th>Prestige 1</th><th class="left">Limit</th></tr></thead><tbody>'
+    + info.rows.map(r => `<tr><td>${esc(r.label)}</td><td>${esc(r.p1)}</td><td class="left">${esc(r.limit)}</td></tr>`).join('') + '</tbody>';
+
+  const warn = [];
+  const k = S.perks;
+  if (!S.prestigeOn) warn.push('Prestige is False, so there are no perks.');
+  else if (k.range.on && k.range.base > k.range.max) warn.push(`The base range (${fmtNum(k.range.base)}) is above the max range (${fmtNum(k.range.max)}), so the range perk lowers the range to ${fmtNum(k.range.max)} from prestige 1.`);
+  if (lootGivesExp(S)) warn.push(`Bonus loot gives EXP, so the leveling times above count each kill from prestige ${k.loot.start} as more than one kill.`);
+  $('perkWarning').innerHTML = warn.map(t => `<p>${esc(t)}</p>`).join('');
+
+  $('perkTableIntro').textContent = `The first ${plural(sim.count, 'prestige')}, from Prestiges to show in section 1. "Average hit" is the damage at the level cap plus crit chance × crit hit, without character multipliers or the HP-based bonus hits. Heal and freeze show the chance per hit and the amount.`;
+  if (!S.prestigeOn || sim.count === 0) {
+    $('perkTable').innerHTML = `<tr><td colspan="9" class="left">${S.prestigeOn ? 'Set Prestiges to show (section 1) above 0.' : 'Prestige is False: no perks.'}</td></tr>`;
+    return;
+  }
+  $('perkTable').innerHTML = perkRows(sim.count).map(P => {
+    const top = sim.stages[P].top;
+    const [weaponHit] = splitDamage(top, S);
+    const c = critAt(P, S), h = healAt(P, S), f = freezeAt(P, S), l = lootAt(P, S);
+    const average = top + (c ? Math.min(1, c.chance) * c.dmg * weaponHit : 0);
+    return `<tr>
+      <td>${P}</td>
+      <td>${fmtNum(top)}</td>
+      <td>${fmtNum(average)}</td>
+      <td>${c ? `${pct(c.chance)} · +${fmtNum(c.dmg * weaponHit)}` : '—'}</td>
+      <td>×${fmtNum(speedAt(P, S))}</td>
+      <td>${fmtNum(rangeAt(P, S))}</td>
+      <td>${h ? `${pct(h.chance)} · ${healText(h, weaponHit)}` : '—'}</td>
+      <td>${f ? `${pct(f.chance)} · ${fmtNum(f.coldness)}` : '—'}</td>
+      <td>${l ? l.chances.map(pct).join(', ') : '—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------------------
+// What to change from the mod's defaults (its own lists, not edited ones)
+// ---------------------------------------------------------------------------
+let changesText = '';
+function renderChanges() {
+  const changes = [];
+  for (const o of options) {
+    const cur = o.values[o.index];
+    const ov = o.mod.options.map(([d]) => d);
+    const od = ov.indexOf(o.mod.default);
+    if (cur === o.mod.default) continue;
+    const i = ov.indexOf(cur), d = i - od;
+    changes.push({
+      o, from: describe(o, o.mod.default), to: describe(o, cur),
+      how: i < 0 ? null : `${plural(Math.abs(d), 'click')} ${d > 0 ? 'right' : 'left'}`
+    });
+  }
+  if (!changes.length) {
+    changesText = 'Nothing to change: every option is at its default.';
+    $('changesBody').innerHTML = `<p>${esc(changesText)}</p>`;
+    return;
+  }
+  const missing = changes.some(c => !c.how);
+  changesText = changes.map(c => `${sectionName(c.o.mod.section)} > ${c.o.mod.label}: ${c.from} → ${c.to} (${c.how || "not in the mod's list"})`).join('\n');
+  $('changesBody').innerHTML = `<div style="overflow-x:auto"><table>
+    <thead><tr><th>Section</th><th class="left">Option</th><th>Default</th><th>Change to</th><th>Clicks from default</th></tr></thead>
+    <tbody>${changes.map(c => `<tr>
+      <td>${esc(sectionName(c.o.mod.section))}</td>
+      <td class="left">${esc(c.o.mod.label)}</td>
+      <td>${esc(c.from)}</td>
+      <td>${esc(c.to)}</td>
+      ${c.how ? `<td>${esc(c.how)}</td>` : `<td class="missing">Not in the mod's list</td>`}
+    </tr>`).join('')}</tbody></table></div>`
+    + (missing ? '<p class="warning">Values marked “Not in the mod\'s list” come from an edited option list. Add them to <code>modinfo.lua</code> before players can pick them.</p>' : '');
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Chart
+// ---------------------------------------------------------------------------
+function prepCanvas(canvas) {
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  return { ctx, W: rect.width, H: rect.height };
+}
+
+function niceStep(maxV, count) {
+  const raw = maxV / count;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const n = raw / mag;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag;
+}
+
+function fmtTick(v, axis, maxX) {
+  if (v === 0) return '0';
+  if (axis === 'hours') return maxX < 2 ? `${Math.round(v * 60)} min` : `${nice(v)} h`;
+  if (maxX >= 1e7) return `${nice(v / 1e6)}M`;
+  return maxX >= 100000 ? `${nice(v / 1000)}K` : fmtInt(v);
+}
+
+// A marker with a 2px ring in the surface color, so it stays legible on the line.
+function marker(ctx, x, y, color) {
+  ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fillStyle = COLORS.surface; ctx.fill();
+  ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+}
+
+let chart = null;    // layout and points, rebuilt on render, resize and axis change
+let hoverIdx = null; // index into chart.pts under the pointer / keyboard focus
+
+function chartAxis() {
+  let axis = $('prestigeAxis').value;
+  // Without a kill rate there are no times; without kills, no kill counts.
+  if (axis === 'hours' && !(sim.rate > 0 && sim.stages.every(s => Number.isFinite(s.perKill)))) axis = 'kills';
+  if (axis === 'kills' && !sim.stages.every(s => Number.isFinite(s.perKill))) axis = 'xp';
+  return axis;
+}
+
+function layoutChart(W, H) {
+  const axis = chartAxis();
+  const S = sim.S;
+  const total = { hours: sim.totalHours, kills: sim.totalKills, xp: sim.totalXp }[axis];
+  const maxX = total > 0 ? total : 1;
+  const topValue = Math.max(S.N.top, S.N.base, ...sim.stages.map(s => Math.max(s.top, s.start)), 1) * 1.08;
+  const yStep = niceStep(topValue, 4);
+  const maxY = Math.ceil(topValue / yStep) * yStep;
+  const left = 46, right = 18, top = 24, bottom = 40;
+  const pw = W - left - right, ph = H - top - bottom;
+  const X = v => left + pw * v / maxX;
+  const Y = v => top + ph * (1 - v / maxY);
+  const at = (s, L) => axis === 'xp' ? s.offXp + s.xp[L]
+    : axis === 'kills' ? s.offKills + killsFor(s, s.xp[L])
+    : s.offHours + hoursFor(s, s.xp[L], sim.rate);
+  // Keep the first and last level of each stage, and otherwise about one level per pixel.
+  const pts = [], stagePts = [];
+  for (const s of sim.stages) {
+    const list = [];
+    let lastX = -Infinity;
+    for (let L = 0; L <= s.cap; L++) {
+      const x = X(at(s, L));
+      if (L === 0 || L === s.cap || x - lastX >= 1) { list.push({ s, L, x, y: Y(damageAt(L, s.p, S)) }); lastX = x; }
+    }
+    stagePts.push(list);
+    for (const q of list) pts.push(q);
+  }
+  return { axis, maxX, maxY, yStep, left, top, pw, ph, X, Y, W, H, pts, stagePts };
+}
+
+function drawPrestigeChart(relayout) {
+  const { ctx, W, H } = prepCanvas($('prestigeChart'));
+  if (relayout || !chart || chart.W !== W || chart.H !== H) chart = layoutChart(W, H);
+  const { axis, maxX, maxY, yStep, left, top, pw, ph, X, Y, pts, stagePts } = chart;
+  const tip = $('prestigeTip');
+  if (hoverIdx !== null) hoverIdx = Math.min(hoverIdx, pts.length - 1);
+
+  // Alternate stage bands so each climb reads as its own block
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  stagePts.forEach((list, i) => {
+    if (i % 2 === 1) ctx.fillRect(list[0].x, top, list[list.length - 1].x - list[0].x, ph);
+  });
+
+  // Gridlines and axis labels
+  ctx.font = '11px system-ui, sans-serif';
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = COLORS.grid;
+  ctx.fillStyle = COLORS.axis;
+  ctx.textAlign = 'right';
+  for (let i = 0; i * yStep <= maxY + EPS; i++) {
+    const y = Math.round(Y(i * yStep)) + 0.5;
+    ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(left + pw, y); ctx.stroke();
+    ctx.fillText(fmtNum(i * yStep), left - 8, y + 4);
+  }
+  ctx.textAlign = 'center';
+  const xStep = niceStep(maxX, Math.max(2, Math.floor(pw / 90)));
+  for (let i = 0; i * xStep <= maxX * (1 + 1e-9); i++) {
+    const label = fmtTick(i * xStep, axis, maxX);
+    const half = ctx.measureText(label).width / 2;
+    ctx.fillText(label, Math.min(Math.max(X(i * xStep), half), W - half), top + ph + 16);
+  }
+  ctx.fillStyle = '#aab8ca';
+  ctx.fillText({ hours: 'Hours of fighting', kills: 'Kills', xp: 'EXP' }[axis], left + pw / 2, H - 4);
+  ctx.textAlign = 'left';
+  ctx.fillText('Damage', 4, 12);
+
+  // Normal max damage: a dashed reference line, labeled in the legend so it doesn't sit on the climbs
+  const yc = Math.round(Y(sim.S.N.top)) + 0.5;
+  ctx.save();
+  ctx.setLineDash([5, 4]);
+  ctx.strokeStyle = COLORS.ref;
+  ctx.beginPath(); ctx.moveTo(left, yc); ctx.lineTo(left + pw, yc); ctx.stroke();
+  ctx.restore();
+  $('capLegend').textContent = `Normal max damage (${fmtNum(sim.S.N.top)})`;
+
+  // Area wash under each climb
+  ctx.fillStyle = 'rgba(51,140,237,0.10)';
+  for (const list of stagePts) {
+    ctx.beginPath();
+    ctx.moveTo(list[0].x, Y(0));
+    list.forEach(q => ctx.lineTo(q.x, q.y));
+    ctx.lineTo(list[list.length - 1].x, Y(0));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Damage line: one path, so each prestige shows as a straight drop
+  ctx.strokeStyle = COLORS.line;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.beginPath();
+  pts.forEach((q, i) => i === 0 ? ctx.moveTo(q.x, q.y) : ctx.lineTo(q.x, q.y));
+  ctx.stroke();
+
+  // Prestige markers at each reset, labeled P1, P2, ... when there's room
+  let lastLabelX = -Infinity;
+  ctx.textAlign = 'center';
+  for (const list of stagePts) {
+    const q = list[0];
+    if (q.s.p === 0) continue;
+    marker(ctx, q.x, q.y, COLORS.prestige);
+    if (q.x - lastLabelX >= 26) {
+      ctx.fillStyle = COLORS.text;
+      ctx.fillText(`P${q.s.p}`, q.x, q.y + 20);
+      lastLabelX = q.x;
+    }
+  }
+
+  // Hover layer: crosshair snapped to the nearest level, plus tooltip
+  const h = hoverIdx === null ? null : pts[hoverIdx];
+  if (!h) { tip.hidden = true; return; }
+  const hx = Math.round(h.x) + 0.5;
+  ctx.strokeStyle = '#8596ad';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(hx, top); ctx.lineTo(hx, top + ph); ctx.stroke();
+  marker(ctx, h.x, h.y, h.L === 0 && h.s.p > 0 ? COLORS.prestige : COLORS.line);
+
+  const xp = h.s.xp[h.L];
+  $('tipValue').textContent = `${fmtNum(damageAt(h.L, h.s.p, sim.S))} damage`;
+  $('tipLevel').textContent = `Level ${h.L} of ${h.s.cap} · ${stageName(h.s.p)}`;
+  const parts = [];
+  const hours = h.s.offHours + hoursFor(h.s, xp, sim.rate);
+  const kills = h.s.offKills + killsFor(h.s, xp);
+  if (Number.isFinite(hours)) parts.push(`${fmtTime(hours)} of fighting`);
+  if (Number.isFinite(kills)) parts.push(`${fmtInt(kills)} kills`);
+  parts.push(`${fmtInt(h.s.offXp + xp)} EXP`);
+  $('tipTime').textContent = parts.join(' · ');
+  tip.hidden = false;
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  let tx = h.x + 14;
+  if (tx + tw > W) tx = h.x - 14 - tw;
+  let ty = h.y - th - 12;
+  if (ty < 0) ty = h.y + 14;
+  tip.style.left = Math.max(0, tx) + 'px';
+  tip.style.top = ty + 'px';
+}
+
+const pc = $('prestigeChart');
+pc.addEventListener('pointermove', e => {
+  if (!chart || !chart.pts.length) return;
+  const x = e.offsetX;
+  let best = 0, bestD = Infinity;
+  chart.pts.forEach((q, i) => {
+    const d = Math.abs(q.x - x);
+    // On a tie (the drop at a prestige), prefer the side the pointer is on.
+    if (d < bestD - 0.01 || (Math.abs(d - bestD) <= 0.01 && x >= q.x)) { best = i; bestD = d; }
+  });
+  if (best !== hoverIdx) { hoverIdx = best; drawPrestigeChart(false); }
+});
+pc.addEventListener('pointerleave', () => {
+  if (document.activeElement === pc) return;
+  hoverIdx = null; drawPrestigeChart(false);
+});
+pc.addEventListener('focus', () => { if (hoverIdx === null) { hoverIdx = 0; drawPrestigeChart(false); } });
+pc.addEventListener('blur', () => { hoverIdx = null; drawPrestigeChart(false); });
+pc.addEventListener('keydown', e => {
+  if (!chart || !chart.pts.length) return;
+  let i = hoverIdx ?? 0;
+  if (e.key === 'ArrowRight') i += e.shiftKey ? 10 : 1;
+  else if (e.key === 'ArrowLeft') i -= e.shiftKey ? 10 : 1;
+  else if (e.key === 'Home') i = 0;
+  else if (e.key === 'End') i = chart.pts.length - 1;
+  else return;
+  e.preventDefault();
+  hoverIdx = Math.max(0, Math.min(chart.pts.length - 1, i));
+  drawPrestigeChart(false);
+});
+
+// ---------------------------------------------------------------------------
+// Wiring
+// ---------------------------------------------------------------------------
+$('intro').innerHTML = `For the <strong>Growing Sword Extended</strong> mod, version ${esc(MOD_VERSION)}. Every setting here is one of the mod's options from <code>modinfo.lua</code>. Pick the values players will see, check how long the sword takes to level and how far prestige takes it, then see which options to change from the defaults.`;
+buildOptions();
+['kpm', 'enemyHp', 'showP'].forEach(id => $(id).addEventListener('input', render));
+$('prestigeAxis').addEventListener('change', () => drawPrestigeChart(true));
+$('levelStage').addEventListener('change', renderLevels);
+$('editLists').addEventListener('change', renderOptions);
+$('resetOpts').addEventListener('click', () => {
+  options.forEach(o => o.index = o.defaultIndex);
+  render();
+});
+$('resetPerks').addEventListener('click', () => {
+  options.filter(isPerk).forEach(o => o.index = o.defaultIndex);
+  render();
+});
+$('copyChanges').addEventListener('click', async e => {
+  const btn = e.currentTarget;
+  await copyText(changesText);
+  btn.textContent = 'Copied';
+  setTimeout(() => btn.textContent = 'Copy as text', 1200);
+});
+window.addEventListener('resize', () => drawPrestigeChart(true));
+render();
+</script>
+</body>
+</html>

@@ -257,6 +257,17 @@ h3 {
   padding: 10px 72px 10px 12px; /* right padding keeps clear of the panel toggle button */
 }
 
+.back-link {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
 .app-title {
   margin: 0;
   font-size: 1.3rem;

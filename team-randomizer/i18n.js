@@ -14,6 +14,7 @@
         en: {
             _name: 'English',
             appTitle: 'Team Randomizer',
+            allProjects: 'All projects',
             language: 'Language',
             theme: 'Theme',
             themeSystem: 'System default',
@@ -84,6 +85,7 @@
         pl: {
             _name: 'Polski',
             appTitle: 'Losowanie drużyn',
+            allProjects: 'Wszystkie projekty',
             language: 'Język',
             theme: 'Motyw',
             themeSystem: 'Systemowy',
@@ -154,6 +156,7 @@
         de: {
             _name: 'Deutsch',
             appTitle: 'Team-Zufallsgenerator',
+            allProjects: 'Alle Projekte',
             language: 'Sprache',
             theme: 'Farbschema',
             themeSystem: 'Systemstandard',

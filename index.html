@@ -1,104 +1,215 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Team Randomizer</title>
-    <script>
-        // Apply the saved colour theme before the page is drawn, so it never flashes in the wrong colours.
-        // Must match THEMES / DEFAULT_THEME in script.js.
-        (function () {
-            var theme = 'dark';
-            try { theme = localStorage.getItem('teamRandomizer.theme') || 'dark'; } catch (e) {}
-            if (theme === 'system') {
-                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-            }
-            document.documentElement.setAttribute('data-theme', theme);
-        })();
-    </script>
-    <link rel="stylesheet" href="styles.css">
-    <script src="i18n.js" defer></script>
-    <script src="script.js" defer></script>
+    <title>Mini projects</title>
+    <meta name="description" content="Small, self-contained web tools that run entirely in the browser.">
+    <style>
+        /* Same palette and card look as the Team Randomizer's default (dark) theme. */
+        :root {
+            color-scheme: dark;
+            --bg: #000000;
+            --text: #ffffff;
+            --text-muted: #a6a6a6;
+            --surface: rgb(25, 25, 25);
+            --surface-raised: rgb(40, 40, 40);
+            --border: rgba(255, 255, 255, 0.12);
+            --accent: #4da3ff;
+            --radius: 10px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .hero {
+            padding: 48px 24px 24px;
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+        }
+
+        .tagline {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        main {
+            flex: 1;
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 24px 24px;
+        }
+
+        .projects {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        /* Each card's thick top border takes the project's own colour (--project-color). */
+        .project {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 16px;
+            background-color: var(--surface);
+            border: 2px solid var(--border);
+            border-top: 4px solid var(--project-color, var(--border));
+            border-radius: var(--radius);
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .project:hover,
+        .project:focus-within {
+            border-color: var(--project-color, var(--accent));
+            transform: translateY(-2px);
+        }
+
+        .project h2 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .project h2 a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Makes the whole card clickable while the link's name stays just the title. */
+        .project h2 a::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius);
+        }
+
+        .project h2 a:focus-visible {
+            outline: none;
+        }
+
+        .project h2 a:focus-visible::after {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .project p {
+            margin: 0;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .tags {
+            list-style: none;
+            margin: auto 0 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tags li {
+            padding: 2px 8px;
+            border-radius: 6px;
+            background-color: var(--surface-raised);
+            font-size: 0.8rem;
+        }
+
+        .project.placeholder {
+            justify-content: center;
+            align-items: center;
+            min-height: 160px;
+            background: transparent;
+            border-style: dashed;
+            border-top-width: 2px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .project.placeholder:hover {
+            border-color: var(--border);
+            transform: none;
+        }
+
+        .footer {
+            align-self: flex-end;
+            margin: 16px 8px 8px;
+            padding: 4px 8px;
+            font-size: 0.85rem;
+            background-color: var(--surface-raised);
+            border: 2px solid var(--border);
+            border-top-width: 4px;
+            border-radius: var(--radius);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .project { transition: none; }
+            .project:hover, .project:focus-within { transform: none; }
+        }
+    </style>
 </head>
 <body>
-    <header class="topbar">
-        <h1 class="app-title" data-i18n="appTitle">Team Randomizer</h1>
-        <div class="settings">
-            <label class="setting">
-                <span data-i18n="language">Language</span>
-                <select id="languageSelect"></select>
-            </label>
-            <label class="setting">
-                <span data-i18n="theme">Theme</span>
-                <select id="themeSelect"></select>
-            </label>
-        </div>
+    <header class="hero">
+        <h1>Mini projects</h1>
+        <p class="tagline">Small, self-contained web tools. No sign-up and no tracking. Everything runs in your browser.</p>
     </header>
 
-    <main class="layout">
-        <section class="menu">
-            <div class="card">
-                <label class="element circular team-count">
-                    <span data-i18n="teamCount">Number of teams</span>
-                    <input type="number" id="teamCount" min="2" max="100" step="1" value="2" inputmode="numeric">
-                </label>
+    <main>
+        <!--
+            To add a project: put it in its own folder next to team-randomizer/,
+            then copy one <li class="project"> card below and change its link, text,
+            tags and --project-color. Link to ".../index.html" (not just the folder)
+            so the hub also works when opened straight from disk.
+        -->
+        <ul class="projects">
+            <li class="project" style="--project-color: #4da3ff">
+                <h2><a href="team-randomizer/index.html">Team Randomizer</a></h2>
+                <p>Split a list of players into random, evenly sized teams. Paste or import a list, and save the people you play with for next time.</p>
+                <ul class="tags" aria-label="Features">
+                    <li>EN · PL · DE</li>
+                    <li>6 themes</li>
+                    <li>Saves locally</li>
+                </ul>
+            </li>
 
-                <div class="list-header">
-                    <span id="playerCount"></span>
-                    <button type="button" id="clearPlayers" class="small" data-i18n="clearList" data-i18n-title="clearListTitle">Clear</button>
-                </div>
-                <div class="elements" id="elements"></div>
-                <p class="hint" id="emptyHint" data-i18n="emptyListHint"></p>
+            <li class="project" style="--project-color: #e76624">
+                <h2><a href="dst-sword-calculator/index.html">DST Sword Calculator</a></h2>
+                <p>Pick the options of the Growing Sword Extended mod for Don't Starve Together, see how long the sword takes to level and how far prestige takes it, then see which options to change from the defaults.</p>
+                <ul class="tags" aria-label="Features">
+                    <li>Mod options</li>
+                    <li>Prestige</li>
+                    <li>Setup diff</li>
+                </ul>
+            </li>
 
-                <form class="element add-row" id="addForm" autocomplete="off">
-                    <input type="text" id="playerInput" data-i18n-placeholder="addPlaceholder" data-i18n-aria-label="playerName">
-                    <button type="submit" class="icon-button success" data-i18n-title="add" data-i18n-aria-label="add">+</button>
-                </form>
-                <div class="element">
-                    <button type="button" id="importButton" class="circular wide" data-i18n="importList">Import list…</button>
-                </div>
-                <div class="element">
-                    <button type="button" id="rollButton" class="circular wide primary" data-i18n="roll">Roll teams</button>
-                </div>
-            </div>
-        </section>
-
-        <section class="teams" id="teams" aria-live="polite"></section>
+            <li class="project placeholder">More projects on the way…</li>
+        </ul>
     </main>
 
-    <!-- The toggle button must directly follow the panel: styles.css positions it with ".side-panel.open + .toggle-button". -->
-    <aside class="side-panel" id="sidePanel" aria-labelledby="panelTitle">
-        <h2 class="circular panel-title" id="panelTitle" data-i18n="panelTitle">Frequently used</h2>
-        <p class="hint" data-i18n="panelHint"></p>
-        <div id="frequent"></div>
-    </aside>
-    <button type="button" class="toggle-button" id="toggleButton" aria-controls="sidePanel" aria-expanded="false"
-            data-i18n-title="togglePanel" data-i18n-aria-label="togglePanel">&#9664;</button>
-
-    <footer class="footer circular">
-        <span data-i18n="appTitle">Team Randomizer</span> - <span data-i18n="footerCredit">Made with love and care by</span> Marcin R*****
-    </footer>
-
-    <dialog id="importDialog" class="dialog" aria-labelledby="importTitle">
-        <h2 id="importTitle" data-i18n="importTitle">Import players</h2>
-        <p class="hint" data-i18n="importHelp"></p>
-        <textarea id="importText" rows="10" spellcheck="false"
-                  data-i18n-placeholder="importPlaceholder" data-i18n-aria-label="importTitle"></textarea>
-        <p class="import-status" id="importStatus" role="status" aria-live="polite"></p>
-        <label class="field">
-            <span data-i18n="importFile"></span>
-            <input type="file" id="importFile" accept=".txt,.csv,.tsv,text/plain,text/csv">
-        </label>
-        <label class="checkbox-field">
-            <input type="checkbox" id="importReplace">
-            <span data-i18n="importReplace">Replace the current list</span>
-        </label>
-        <div class="dialog-actions">
-            <button type="button" id="importCancel" data-i18n="cancel">Cancel</button>
-            <button type="button" id="importConfirm" class="primary" data-i18n="import">Import</button>
-        </div>
-    </dialog>
-
-    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer class="footer">Made with love and care by Marcin R*****</footer>
 </body>
 </html>
